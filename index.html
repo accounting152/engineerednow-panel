@@ -844,7 +844,7 @@ const TRN_STEPS = {
     notes: [
       'Step 1 (29 Nov) · HUNTER USA: H3 Classic Carbon 412 available of 428 at FBA, 130 inbound, 97 days of supply (71 on hand), 192 sold in 30 days. H4 Classic Carbon 158/172, 103 days (94), 62 sold. H3 Remastered Graphite 163/170, 137 days (132), 45 sold. H6 Remastered Onyx 42/44, 180 days, 10 sold. Matches the app. "On-hand / At FBA" gap = reserved units.',
       'Francisco: always count the TVL warehouse (Anaheim): TVL to Amazon takes 3 to 4 days. TVL on 29 Oct had H3 Classic Carbon 1,257, so H3 Classic is covered. Out of stock in Amazon USA but with TVL stock: H3 Remastered Mineral 138, H3 Remastered Onyx 155, H3 Remastered Carbon 254, Caster C1 183, H3 Classic Lead only 10. Send them from TVL in January (or ask Amir if earlier).',
-      'Lead times (Francisco, 29 Nov), key for production orders: production in China 48 days; shipping China → TVL USA 22 days, China → UK 45 days, China → Germany 45 days, China → Japan 10 days; TVL → Amazon USA 3–4 days. All new orders go to China and only models made in China will be sold (Taiwan models: sell out, no reorder). Applied to Reports › Production plan.',
+      'Lead times (Francisco, 29 Nov), key for production orders: production in China 48 days; shipping China → TVL USA 22 days, China → UK 45 days, China → Germany 45 days, China → Japan 10 days; local warehouse → Amazon 3–4 days in every market (total to Amazon: USA 74, UK 97, Germany 97, Japan 62 days). All new orders go to China and only models made in China will be sold (Taiwan models: sell out, no reorder). Applied to Reports › Production plan.',
       'Shipping rule (Francisco, 29 Nov): as few sea shipments a year as possible (freight cost and paperwork). Storing all our stock in China is cheap (about $9,000 a year), so keep stock in China and send large, infrequent shipments, all models together per destination. TVL USA costs to come this week to compare.',
       'Mirra 2 (Francisco, 29 Nov): sell everything, including TVL (167 black, 138 white on 29 Oct), with no advertising; no restock when it runs out. Amazon USA has 22 black and 3 white: white needs a send from TVL.',
     ] },
@@ -2677,7 +2677,7 @@ function planBody(id) {
   return `<section class="card">
     <h3>${esc(R.titulo)} · stock at ${fd(R.fecha_stock)}</h3>
     ${seg}
-    <p class="hint" style="margin:0 0 10px">Demand: net units sold on Amazon, ${fd(R.periodo_ventas[0])} – ${fd(R.periodo_ventas[1])} (${R.dias_ventas} days). Lead time: 48 days production in China + shipping (22 days to TVL USA, 45 to UK and Germany, 10 to Japan). Only China models are reordered.</p>
+    <p class="hint" style="margin:0 0 10px">Demand: net units sold on Amazon, ${fd(R.periodo_ventas[0])} – ${fd(R.periodo_ventas[1])} (${R.dias_ventas} days). Lead time: 48 days production in China + shipping (22 days to TVL USA, 45 to UK and Germany, 10 to Japan) + 3–4 days from the local warehouse to Amazon. Only China models are reordered.</p>
     <section class="kpis" style="margin:6px 0 12px">${nx}${kp}</section>
     ${shipNow.length ? `<p class="hint" style="color:var(--warn)"><b>Ship from Asia stock now</b> (region runs out before new production could arrive): ${esc(shipNow.join(' · '))}.</p>` : ''}
     ${planClean(R, rows)}
@@ -2695,7 +2695,7 @@ async function downloadPlan(id) {
     const NF = '#,##0;[Red]-#,##0;;@'; const thin = { bottom: { style: 'thin', color: { argb: 'FFD0D7DC' } } };
     const wb = new ExcelJS.Workbook(); wb.creator = 'Engineered Now'; const ws = wb.addWorksheet('Production plan', { views: [{ state: 'frozen', xSplit: 1, ySplit: 5 }] });
     ws.getCell('A1').value = `${R.titulo} · stock at ${R.fecha_stock}${fab !== 'All' ? ' · ' + fab : ''}`; ws.getCell('A1').font = F({ bold: true, size: 14 });
-    ws.getCell('A2').value = `Demand: net units sold on Amazon ${R.periodo_ventas[0]} to ${R.periodo_ventas[1]} (${R.dias_ventas} days). Lead time: 48 days production in China + shipping: 22 days to TVL USA, 45 to UK and Germany, 10 to Japan. Only China models are reordered.`; ws.getCell('A2').font = F({ size: 9, italic: true, color: { argb: 'FF5F6E79' } });
+    ws.getCell('A2').value = `Demand: net units sold on Amazon ${R.periodo_ventas[0]} to ${R.periodo_ventas[1]} (${R.dias_ventas} days). Lead time: 48 days production in China + shipping: 22 days to TVL USA, 45 to UK and Germany, 10 to Japan, + 3–4 days from the local warehouse to Amazon. Only China models are reordered.`; ws.getCell('A2').font = F({ size: 9, italic: true, color: { argb: 'FF5F6E79' } });
     const regs = R.regiones; const h1 = 4, h2 = 5; let col = 1;
     const single = (t) => { ws.mergeCells(h1, col, h2, col); const c = ws.getCell(h1, col); c.value = t; col++; return col - 1; };
     const cCode = single('Code'), cFab = single('Factory'), cNet = single('Net sold 2026'), cDay = single('Units / day');
