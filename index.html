@@ -841,7 +841,10 @@ const TRN_STEPS = {
       ["Check capacity limits", "In FBA Inventory open \"Capacity monitor\". Note this month's storage limit and how much we use. If a shipment would go over the limit, Amazon will not accept it."],
       ["Write the restock rule", "In your guide write when to restock each model (e.g. under 45 days of supply, counting the time from China) and from where (China, Taiwan, TVL)."],
     ],
-    notes: [] },
+    notes: [
+      'Step 1 (29 Nov) · HUNTER USA: H3 Classic Carbon 412 available of 428 at FBA, 130 inbound, 97 days of supply (71 on hand), 192 sold in 30 days. H4 Classic Carbon 158/172, 103 days (94), 62 sold. H3 Remastered Graphite 163/170, 137 days (132), 45 sold. H6 Remastered Onyx 42/44, 180 days, 10 sold. Matches the app. "On-hand / At FBA" gap = reserved units.',
+      'Francisco: always count the TVL warehouse (Anaheim): TVL to Amazon takes 3 to 4 days. TVL on 29 Oct had H3 Classic Carbon 1,257, so H3 Classic is covered. Out of stock in Amazon USA but with TVL stock: H3 Remastered Mineral 138, H3 Remastered Onyx 155, H3 Remastered Carbon 254, Caster C1 183, H3 Classic Lead only 10. Ask Yohai to send them.',
+    ] },
   '2026-12-03': { n: 0, title: "Send to Amazon, inside", goal: "Understand every step of a shipment to Amazon by following real ones, without creating anything.",
     steps: [
       ["Open the shipments list", "Go to ☰ › Inventory › Manage FBA shipments (Shipments). Pick 2 or 3 recent shipments, including the one still receiving (FBA19XQ74V0G)."],
