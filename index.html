@@ -851,7 +851,7 @@ const TRN_STEPS = {
       'Step 4 (29 Nov) · Capacity monitor, HUNTER USA standard-size: 58% used (629 of 1,093 cubic feet). Limits: Dec 1,279, Jan 829 (estimate), Feb 808 (estimate). About 0.5 cubic feet per headrest: free space about 1,250 units in Dec but only about 380 in Jan. Francisco: very important for every shipment. TVL is the buffer; send to Amazon only what fits the month\'s limit. Do not use Capacity Manager.',
       'Step 5 (29 Nov) · Restock rule approved by Francisco, based on the 6 TVL → Amazon USA shipments of 2026 (738, 1,082, 168, 1,292, 1,430 and 542 units; one every 2 months on average; 12–21 SKUs each; about $2.7 per unit in Amazon placement + carrier fees): 1) one shipment every 8 weeks with all active models and colours, full cartons, never one or two models only (except launches or stock-outs); 2) brought forward if H3 Classic Carbon falls under 45 days in Amazon or any SKU reaches its Rec. min. level; 3) each SKU topped up to about 90 days of sales, min 1 carton; 4) never above the month\'s capacity limit; 5) China → TVL: few large shipments, ordered at least 74 days ahead. Next shipment due around mid-January.',
       'January: shipment of 15 Sep (16 missing) already has an Amazon case 23630614441 (27 Nov). The March shipment FBA198WJVPZR discrepancy page asks for proof of ownership (invoice): check whether it is still pending.',
-      'Mirra 2 (Francisco, 29 Nov): sell everything, including TVL (167 black, 138 white on 29 Oct), with no advertising; no restock when it runs out. Amazon USA has 22 black and 3 white: white needs a send from TVL.',
+      'Mirra 2 (Francisco, 29 Nov): sell everything, including TVL (167 black, 138 white on 29 Oct), with no advertising; no restock when it runs out. Amazon USA has 22 black and 3 white: white needs a send from TVL. UPDATE 30 Nov: Mirra 2 will be made in China from about March 2027 (no more production in Taiwan because of the cost).',
     ] },
   '2026-12-03': { n: 0, title: "Send to Amazon, inside", goal: "Understand every step of a shipment to Amazon by following real ones, without creating anything.",
     steps: [
@@ -2639,7 +2639,7 @@ async function downloadCob(id) {
     msg.textContent = 'Downloaded: ' + name;
   } catch (e) { msg.textContent = 'Could not create the Excel file (' + (e && e.message || e) + ').'; }
 }
-const PLST = { 'Produce now': { c: 'var(--bad)', a: 'FFEF8A80' }, 'Within 30 days': { c: 'var(--warn)', a: 'FFFBC27A' }, 'Within 90 days': { c: 'var(--info)', a: 'FFFDDAA6' }, OK: { c: 'var(--ok)', a: 'FFD3EDD4' }, 'No sales': { c: 'var(--muted)', a: 'FFE8ECEF' }, 'Not reordered': { c: 'var(--muted)', a: 'FFE8ECEF' } };
+const PLST = { 'Produce now': { c: 'var(--bad)', a: 'FFEF8A80' }, 'Within 30 days': { c: 'var(--warn)', a: 'FFFBC27A' }, 'Within 90 days': { c: 'var(--info)', a: 'FFFDDAA6' }, OK: { c: 'var(--ok)', a: 'FFD3EDD4' }, 'No sales': { c: 'var(--muted)', a: 'FFE8ECEF' }, 'Not reordered': { c: 'var(--muted)', a: 'FFE8ECEF' }, 'China from Mar 2027': { c: 'var(--accent)', a: 'FFE3F2FD' } };
 function amzSendPlan() {
   const id = 'amazon_cobertura'; const R = (D.informes || {})[id]; if (!R || !R.almacenes) return '<section class="card"><p class="mut">No data.</p></section>';
   const sv0 = state.amzMkt; state.amzMkt = ''; let M; try { M = amzCobModel(id); } finally { state.amzMkt = sv0; }
