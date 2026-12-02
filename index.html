@@ -1495,7 +1495,8 @@ function axF5(X) { const W = 760, h = 200, P = 52; const d0 = new Date('2026-01-
 function tstAds() { const X = axData(); if (!X) return '<section class="card"><h3>Testing</h3><p class="hint">No data.</p></section>';
   const F = [['1', '1 · Summary', axF1], ['2', '2 · Invoice ledger', axF2], ['3', '3 · Campaigns', axF3], ['4', '4 · Ads vs sales', axF4], ['5', '5 · Timeline', axF5]]; const cur = F.find((f) => f[0] === state.axOpt) || F[0];
   return AX_CSS + `<section class="card"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px"><h3 style="margin:0">AMZ ads expense · HUNTER USA · 2026</h3><p class="hint" style="margin:0">Testing 5 formats · Amazon Ads invoices to ${axD(X.A.asOf)}</p></div><div class="seg" role="group" aria-label="Format" style="margin:0 0 14px;flex-wrap:wrap">${F.map(([v, l]) => `<button aria-pressed="${v === cur[0]}" data-axopt="${v}">${l}</button>`).join('')}</div>${axKpis(X)}${cur[2](X)}<p class="hint" style="margin-top:12px">${esc(X.A.notes)}</p></section>`; }
-function adsExpPage() { return '<section class="card"><h3>AMZ ads expense</h3><p class="mut" style="margin:0">The report is in Testing: pick one of the 5 formats and it will be shown here.</p></section>'; }
+function adsExpPage() { const X = axData(); if (!X) return '<section class="card"><h3>AMZ ads expense</h3><p class="mut" style="margin:0">No data yet.</p></section>';
+  return AX_CSS + `<section class="card" style="margin-bottom:14px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px"><h3 style="margin:0">AMZ ads expense · HUNTER USA · 2026</h3><p class="hint" style="margin:0">Amazon Ads invoices to ${axD(X.A.asOf)}</p></div>${axKpis(X)}${axF1(X)}</section><section class="card">${axF4(X)}<p class="hint" style="margin-top:12px">${esc(X.A.notes)} An invoice written off and refunded by Amazon in April ($503, re-billed in May as $502) is counted once. UK, Spain, France and Italy ads are not included.</p></section>`; }
 function tstInnovad() { return '<section class="card"><h3>Testing</h3><p class="hint">Nothing under test right now. Tell me which report you want to try new formats for.</p></section>'; }
 function bkViz(SEL) {
   const BK = D.bancos || []; if (!BK.length) return '<section class="card"><p class="mut">No bank data.</p></section>';
@@ -2125,7 +2126,7 @@ function a3Init() { if (A3.init) return; A3.init = true; a3Sel();
       first = false; if (state.tab === 'marketing') { const y = scrollY; render(); scrollTo({ top: y }); } }, () => { A3.mode = 'local'; A3.ref = null; });
   } catch (e) {} })(); }
 const VIEWS = {
-  testing() { return tstAds(); },
+  testing() { return tstInnovad(); },
   training() { return trainingView(); },
   amzops() { return amzOpsView(); },
   questions() {
