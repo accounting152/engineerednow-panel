@@ -536,6 +536,38 @@ async function tdUpdate() { if (TDU.busy) return; TDU.busy = true; TDU.msg = 'Se
       TDU.msg = 'Update requested at ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '. Claude is checking Gmail and Instagram; the list refreshes here when it is done (usually 10–20 min).'; }
   } catch (e) { const c = e && e.code; TDU.msg = c === 'not_granted' || c === 'approval_required' ? 'The update needs your approval: allow the "Claude Code Remote" connection for this panel and press Update again.' : (c === 'server_not_connected' ? 'The "Claude Code Remote" connector is not available here. Ask Claude in the chat to update the report.' : 'Could not send the request (' + (c || 'error') + '). Try again later or ask Claude in the chat.'); }
   TDU.busy = false; const y = scrollY; render(); scrollTo({ top: y }); }
+function mkReportBlock() {
+  const R = D.mk_report || { sent: [], replies: [] }; const tab = state.mkRep === 'replies' ? 'replies' : 'sent';
+  const L = (R[tab] || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const fd = (d) => { const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2] - 1]}` : esc(d || ''); };
+  const tone = (s) => { s = (s || '').toLowerCase(); if (/delivered|customer|order/.test(s)) return 'ok'; if (/way|sent|customs|prepared/.test(s)) return 'info'; if (/needs|send proposal|quote|check/.test(s)) return 'warn'; return 'mut'; };
+  const card = (x) => { const g = tab === 'sent';
+    return `<article class="mkr-card${g ? ' mkr-green' : ''}"><div class="mkr-top"><div><div class="mkr-co">${esc(x.company)}</div><div class="mkr-meta">${[x.country, x.contact].filter(Boolean).map(esc).join(' · ')}</div></div><span class="mkr-badge mkr-${tone(x.status)}">${esc(x.status || '')}</span></div>
+      ${x.email ? `<a class="mkr-mail" href="mailto:${esc(x.email)}">${esc(x.email)}</a>` : `<span class="mkr-mail mut">${esc(x.account || 'No email yet')}</span>`}
+      ${g && x.sample ? `<div class="mkr-sample">📦 ${esc(x.sample)}</div>` : ''}
+      <p class="mkr-sum">${esc(x.summary || '')}</p>
+      <div class="mkr-foot"><span>${fd(x.date)}</span>${x.account && x.email ? `<span>${esc(x.account)}</span>` : ''}${!g && x.source ? `<span>${esc(x.source)}</span>` : ''}</div></article>`; };
+  return `<style>
+.mkr-wrap{margin-bottom:16px}.mkr-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.mkr-head h2{margin:0;font-size:20px}.mkr-stats{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px}
+.mkr-stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:120px}.mkr-stat b{display:block;font-size:22px;line-height:1.1}.mkr-stat span{font-size:12px;color:var(--muted)}
+.mkr-stat.g{background:color-mix(in srgb,var(--ok) 12%,var(--surface));border-color:color-mix(in srgb,var(--ok) 35%,var(--line))}
+.mkr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.mkr-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
+.mkr-green{background:color-mix(in srgb,var(--ok) 11%,var(--surface));border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+.mkr-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.mkr-co{font-weight:650;font-size:15px}.mkr-meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.mkr-badge{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.mkr-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.mkr-info{background:color-mix(in srgb,var(--info) 16%,transparent);color:var(--info)}
+.mkr-warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.mkr-mut{background:var(--surface2);color:var(--muted)}
+.mkr-mail{font-size:13px;word-break:break-all}.mkr-sample{font-size:13px;background:var(--surface);border-radius:8px;padding:6px 9px;border:1px dashed color-mix(in srgb,var(--ok) 45%,var(--line))}
+.mkr-sum{margin:0;font-size:13.5px;line-height:1.45}.mkr-foot{display:flex;gap:10px;font-size:12px;color:var(--muted);margin-top:auto;flex-wrap:wrap}.mkr-foot span+span:before{content:"·";margin-right:10px}
+</style><section class="mkr-wrap"><div class="mkr-head"><div><h2>Samples &amp; replies</h2><div class="mut" style="font-size:13px">Marketing actions since 6 Nov 2026 · updated ${esc(R.updated || '–')}</div></div>
+  <div style="display:flex;gap:10px;align-items:center"><button class="btn" style="padding:7px 16px;font-size:14px;border-radius:8px;width:auto;min-height:0" data-todoupd${TDU.busy ? ' disabled' : ''}>${TDU.busy ? 'Updating…' : 'Update'}</button></div></div>
+  ${TDU.msg ? `<p class="hint" style="margin:0 0 10px">${esc(TDU.msg)}</p>` : ''}
+  <div class="mkr-stats"><div class="mkr-stat g"><b>${(R.sent || []).length}</b><span>Samples sent</span></div><div class="mkr-stat"><b>${(R.replies || []).length}</b><span>Replies in progress</span></div><div class="mkr-stat"><b>${(R.replies || []).filter((x) => /prepared/i.test(x.status)).length}</b><span>Samples being prepared</span></div></div>
+  <div class="seg" role="group" aria-label="Samples and replies" style="margin-bottom:12px"><button aria-pressed="${tab === 'sent'}" data-mkrep="sent">Samples sent (${(R.sent || []).length})</button><button aria-pressed="${tab === 'replies'}" data-mkrep="replies">Replies &amp; interested (${(R.replies || []).length})</button></div>
+  <div class="mkr-grid">${L.map(card).join('') || '<p class="mut">Nothing here yet.</p>'}</div></section>`;
+}
 function todoBlock() {
   tdInit(); tdPull(false); const L = D.todos || []; const dn = tdDone(); const ni = tdMap('notint'); const pend = L.filter((x) => !dn[x.id] && !ni[x.id]).length;
   const yh = tdMap('yohai'), sp = tdMap('sample'); const cb = (k, m, x, lab) => `<td style="text-align:center"><input type="checkbox" data-todo="${esc(x.id)}" data-tdk="${k}"${m[x.id] ? ' checked' : ''} aria-label="${lab}"></td>`;
@@ -2297,7 +2329,7 @@ margins() {
 marketing() {
   const ms = ['instagram', 'ads'].includes(state.mkSub) ? state.mkSub : 'emails';
   const nav = `<div class="seg" role="group" aria-label="Marketing" style="margin-bottom:12px"><button aria-pressed="${ms === 'emails'}" data-mksub="emails">Emails</button><button aria-pressed="${ms === 'instagram'}" data-mksub="instagram">Instagram</button><button aria-pressed="${ms === 'ads'}" data-mksub="ads">AMZ ads expense</button></div>`;
-  return todoBlock() + nav + (ms === 'instagram' ? igPage() : ms === 'ads' ? adsExpPage() : emPage());
+  return mkReportBlock() + nav + (ms === 'instagram' ? igPage() : ms === 'ads' ? adsExpPage() : emPage());
 },
 _mktContacts() {
   const M = (D.informes || {}).mkt;
@@ -4924,6 +4956,7 @@ const AFTER = {
     document.querySelectorAll('[data-emdl]').forEach((b) => b.addEventListener('click', () => igDownload(b.dataset.emdl, +b.dataset.igf, 'emails')));
     document.querySelectorAll('details[data-emact]').forEach((d) => d.addEventListener('toggle', () => { state.emOpen = state.emOpen || {}; state.emOpen[d.dataset.emact] = d.open; }));
     document.querySelectorAll('details[data-todos]').forEach((d) => d.addEventListener('toggle', () => { state.tdOpen = d.open; }));
+    document.querySelectorAll('[data-mkrep]').forEach((b) => b.addEventListener('click', () => { state.mkRep = b.dataset.mkrep; const y = scrollY; render(); scrollTo({ top: y }); }));
     document.querySelectorAll('[data-todoupd]').forEach((b) => b.addEventListener('click', () => tdUpdate()));
     document.querySelectorAll('[data-todoxls]').forEach((b) => b.addEventListener('click', () => downloadTodos()));
     document.querySelectorAll('[data-todo]').forEach((c) => c.addEventListener('change', () => { tdPush(c.dataset.todo, c.dataset.tdk || 'done', c.checked); const d = tdMap(c.dataset.tdk || 'done'); if (c.checked) d[c.dataset.todo] = true; else delete d[c.dataset.todo]; tdSave(); const y = scrollY; render(); scrollTo({ top: y }); }));
