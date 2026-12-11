@@ -541,32 +541,55 @@ function mkReportBlock() {
   const L = (R[tab] || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const fd = (d) => { const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2] - 1]}` : esc(d || ''); };
   const tone = (s) => { s = (s || '').toLowerCase(); if (/delivered|customer|order/.test(s)) return 'ok'; if (/way|sent|customs|prepared/.test(s)) return 'info'; if (/needs|send proposal|quote|check/.test(s)) return 'warn'; return 'mut'; };
+  if (state.mkDz == null) { try { state.mkDz = +localStorage.getItem('en_mkdz') || 1; } catch (e) { state.mkDz = 1; } }
+  const dz = [1,2,3,4,5].includes(+state.mkDz) ? +state.mkDz : 1;
   const card = (x) => { const g = tab === 'sent';
-    return `<article class="mkr-card${g ? ' mkr-green' : ''}"><div class="mkr-top"><div><div class="mkr-co">${esc(x.company)}</div><div class="mkr-meta">${[x.country, x.contact].filter(Boolean).map(esc).join(' · ')}</div></div><span class="mkr-badge mkr-${tone(x.status)}">${esc(x.status || '')}</span></div>
-      ${x.email ? `<a class="mkr-mail" href="mailto:${esc(x.email)}">${esc(x.email)}</a>` : `<span class="mkr-mail mut">${esc(x.account || 'No email yet')}</span>`}
-      ${g && x.sample ? `<div class="mkr-sample">📦 ${esc(x.sample)}</div>` : ''}
-      <p class="mkr-sum">${esc(x.summary || '')}</p>
-      <div class="mkr-foot"><span>${fd(x.date)}</span>${x.account && x.email ? `<span>${esc(x.account)}</span>` : ''}${!g && x.source ? `<span>${esc(x.source)}</span>` : ''}</div></article>`; };
+    const mail = x.email ? `<a class="c-mail" href="mailto:${esc(x.email)}">${esc(x.email)}</a>` : `<span class="c-mail mut">${esc(x.account || 'No email yet')}</span>`;
+    const acc = [x.email ? x.account : '', !g ? x.source : ''].filter(Boolean).map(esc).join(' · ');
+    return `<article class="mkr-card${g ? ' mkr-green' : ''}"><div class="c-date">${fd(x.date)}</div><div class="c-id"><div class="mkr-co">${esc(x.company)}</div><div class="mkr-meta">${[x.country, x.contact].filter(Boolean).map(esc).join(' · ')}</div></div>
+      <div class="c-body">${g && x.sample ? `<div class="c-sample">📦 ${esc(x.sample)}</div>` : ''}<p class="c-sum" title="${esc(x.summary || '')}">${esc(x.summary || '')}</p></div>
+      <div class="c-side"><span class="mkr-badge mkr-${tone(x.status)}">${esc(x.status || '')}</span>${mail}${acc ? `<span class="c-acc">${acc}</span>` : ''}</div></article>`; };
   return `<style>
 .mkr-wrap{margin-bottom:16px}.mkr-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .mkr-head h2{margin:0;font-size:20px}.mkr-stats{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px}
 .mkr-stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:120px}.mkr-stat b{display:block;font-size:22px;line-height:1.1}.mkr-stat span{font-size:12px;color:var(--muted)}
 .mkr-stat.g{background:color-mix(in srgb,var(--ok) 12%,var(--surface));border-color:color-mix(in srgb,var(--ok) 35%,var(--line))}
-.mkr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
-.mkr-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
+.mkr-grid{display:flex;flex-direction:column;gap:8px}
+.mkr-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:grid;gap:4px 16px;align-items:center;box-shadow:var(--shadow);min-width:0}
+.mkr-card>*{min-width:0}
 .mkr-green{background:color-mix(in srgb,var(--ok) 11%,var(--surface));border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
-.mkr-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.mkr-co{font-weight:650;font-size:15px}.mkr-meta{font-size:12.5px;color:var(--muted);margin-top:2px}
-.mkr-badge{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.mkr-co{font-weight:650;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mkr-meta{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mkr-badge{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;justify-self:start;width:max-content}
 .mkr-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.mkr-info{background:color-mix(in srgb,var(--info) 16%,transparent);color:var(--info)}
 .mkr-warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.mkr-mut{background:var(--surface2);color:var(--muted)}
-.mkr-mail{font-size:13px;word-break:break-all}.mkr-sample{font-size:13px;background:var(--surface);border-radius:8px;padding:6px 9px;border:1px dashed color-mix(in srgb,var(--ok) 45%,var(--line))}
-.mkr-sum{margin:0;font-size:13.5px;line-height:1.45}.mkr-foot{display:flex;gap:10px;font-size:12px;color:var(--muted);margin-top:auto;flex-wrap:wrap}.mkr-foot span+span:before{content:"·";margin-right:10px}
+.c-date{font-size:12.5px;color:var(--muted);white-space:nowrap}.c-mail{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.c-acc{font-size:12px;color:var(--muted)}
+.c-sample{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-sum{margin:0;font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.c-side{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+/* 1 · three columns: who | what | status */
+.mkr-d1 .mkr-card{grid-template-columns:62px minmax(180px,1fr) minmax(0,2.6fr) minmax(170px,.9fr)}
+/* 2 · header line + sample + summary, colour bar */
+.mkr-d2 .mkr-card{grid-template-columns:auto 1fr auto;grid-template-areas:"id id side" "date body body";border-left:6px solid var(--line)}
+.mkr-d2 .mkr-green{border-left-color:var(--ok)}.mkr-d2 .c-id{grid-area:id;display:flex;gap:10px;align-items:baseline}.mkr-d2 .c-date{grid-area:date;align-self:start}.mkr-d2 .c-body{grid-area:body}.mkr-d2 .c-side{grid-area:side;flex-direction:row;align-items:center;gap:10px}.mkr-d2 .c-sum{-webkit-line-clamp:1}
+/* 3 · table rows */
+.mkr-d3 .mkr-grid{gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.mkr-d3 .mkr-card{border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;grid-template-columns:62px minmax(160px,1fr) minmax(150px,1fr) 120px minmax(0,2.4fr);padding:8px 12px}
+.mkr-d3 .c-body{display:contents}.mkr-d3 .c-sample{grid-column:3;white-space:normal;font-weight:500}.mkr-d3 .c-sum{grid-column:5}.mkr-d3 .c-side{grid-column:4;grid-row:1}.mkr-d3 .c-mail,.mkr-d3 .c-acc{display:none}.mkr-d3 .c-id .mkr-meta{white-space:normal}
+/* 4 · big date block */
+.mkr-d4 .mkr-card{grid-template-columns:64px minmax(180px,1fr) minmax(0,2.4fr) minmax(170px,.9fr);padding:8px 14px 8px 8px}
+.mkr-d4 .c-date{background:var(--surface2);border-radius:10px;text-align:center;padding:10px 4px;font-weight:700;color:var(--fg);font-size:14px;white-space:normal;line-height:1.2}.mkr-d4 .mkr-green .c-date{background:color-mix(in srgb,var(--ok) 25%,var(--surface))}
+/* 5 · wide left block + side panel */
+.mkr-d5 .mkr-card{grid-template-columns:minmax(0,3fr) minmax(190px,1fr);grid-template-areas:"id side" "body side";border-left:6px solid var(--line);padding:10px 16px}
+.mkr-d5 .mkr-green{border-left-color:var(--ok)}.mkr-d5 .c-id{grid-area:id;display:flex;gap:12px;align-items:baseline}.mkr-d5 .mkr-co{font-size:15.5px}.mkr-d5 .c-body{grid-area:body}.mkr-d5 .c-sum{-webkit-line-clamp:1}.mkr-d5 .c-date{display:none}
+.mkr-d5 .c-side{grid-area:side;border-left:1px solid var(--line);padding-left:14px;align-self:stretch;justify-content:center}
+.mkr-dz{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:12.5px;color:var(--muted)}.mkr-dz button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 10px;font-size:12.5px;cursor:pointer;color:var(--fg)}.mkr-dz button[aria-pressed="true"]{background:var(--fg);color:var(--surface);border-color:var(--fg)}
+@media (max-width:760px){.mkr-d1 .mkr-card,.mkr-d3 .mkr-card,.mkr-d4 .mkr-card,.mkr-d5 .mkr-card,.mkr-d2 .mkr-card{grid-template-columns:1fr;grid-template-areas:none}.mkr-d3 .c-sample,.mkr-d3 .c-sum,.mkr-d3 .c-side{grid-column:auto;grid-row:auto}.mkr-d5 .c-side{border-left:0;padding-left:0}.mkr-d2 .c-id,.mkr-d2 .c-date,.mkr-d2 .c-body,.mkr-d2 .c-side,.mkr-d5 .c-id,.mkr-d5 .c-body,.mkr-d5 .c-side{grid-area:auto}}
 </style><section class="mkr-wrap"><div class="mkr-head"><div><h2>Samples &amp; replies</h2><div class="mut" style="font-size:13px">Marketing actions since 6 Nov 2026 · updated ${esc(R.updated || '–')}</div></div>
   <div style="display:flex;gap:10px;align-items:center"><button class="btn" style="padding:7px 16px;font-size:14px;border-radius:8px;width:auto;min-height:0" data-todoupd${TDU.busy ? ' disabled' : ''}>${TDU.busy ? 'Updating…' : 'Update'}</button></div></div>
   ${TDU.msg ? `<p class="hint" style="margin:0 0 10px">${esc(TDU.msg)}</p>` : ''}
   <div class="mkr-stats"><div class="mkr-stat g"><b>${(R.sent || []).length}</b><span>Samples sent</span></div><div class="mkr-stat"><b>${(R.replies || []).length}</b><span>Replies in progress</span></div><div class="mkr-stat"><b>${(R.replies || []).filter((x) => /prepared/i.test(x.status)).length}</b><span>Samples being prepared</span></div></div>
   <div class="seg" role="group" aria-label="Samples and replies" style="margin-bottom:12px"><button aria-pressed="${tab === 'sent'}" data-mkrep="sent">Samples sent (${(R.sent || []).length})</button><button aria-pressed="${tab === 'replies'}" data-mkrep="replies">Replies &amp; interested (${(R.replies || []).length})</button></div>
-  <div class="mkr-grid">${L.map(card).join('') || '<p class="mut">Nothing here yet.</p>'}</div></section>`;
+  <div class="mkr-dz"><span>Testing design:</span>${[1,2,3,4,5].map((n) => `<button data-mkdz="${n}" aria-pressed="${dz === n}">${n}</button>`).join('')}</div>
+  <div class="mkr-d${dz}"><div class="mkr-grid">${L.map(card).join('') || '<p class="mut">Nothing here yet.</p>'}</div></div></section>`;
 }
 function todoBlock() {
   tdInit(); tdPull(false); const L = D.todos || []; const dn = tdDone(); const ni = tdMap('notint'); const pend = L.filter((x) => !dn[x.id] && !ni[x.id]).length;
@@ -5009,6 +5032,7 @@ const AFTER = {
     document.querySelectorAll('details[data-emact]').forEach((d) => d.addEventListener('toggle', () => { state.emOpen = state.emOpen || {}; state.emOpen[d.dataset.emact] = d.open; }));
     document.querySelectorAll('details[data-todos]').forEach((d) => d.addEventListener('toggle', () => { state.tdOpen = d.open; }));
     document.querySelectorAll('[data-mkrep]').forEach((b) => b.addEventListener('click', () => { state.mkRep = b.dataset.mkrep; const y = scrollY; render(); scrollTo({ top: y }); }));
+    document.querySelectorAll('[data-mkdz]').forEach((b) => b.addEventListener('click', () => { state.mkDz = +b.dataset.mkdz; try { localStorage.setItem('en_mkdz', b.dataset.mkdz); } catch (e) {} const y = scrollY; render(); scrollTo({ top: y }); }));
     document.querySelectorAll('[data-todoupd]').forEach((b) => b.addEventListener('click', () => tdUpdate()));
     document.querySelectorAll('[data-todoxls]').forEach((b) => b.addEventListener('click', () => downloadTodos()));
     document.querySelectorAll('[data-todo]').forEach((c) => c.addEventListener('change', () => { tdPush(c.dataset.todo, c.dataset.tdk || 'done', c.checked); const d = tdMap(c.dataset.tdk || 'done'); if (c.checked) d[c.dataset.todo] = true; else delete d[c.dataset.todo]; tdSave(); const y = scrollY; render(); scrollTo({ top: y }); }));
