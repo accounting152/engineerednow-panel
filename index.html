@@ -156,6 +156,7 @@ main{max-width:1100px;margin:0 auto;padding:6px max(16px,env(safe-area-inset-rig
 .rep-item.open .rep-pm{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .rep-head{padding:14px 16px}.rep-item{border:1px solid var(--line)}.rep-item:hover{border-color:color-mix(in srgb,var(--fg) 25%,var(--line))}
 .rep-ic{flex:none;order:1;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff}.rep-ic svg{width:20px;height:20px}
+.colcard{padding:0!important;overflow:hidden;border:1px solid var(--line)}.colcard:hover{border-color:color-mix(in srgb,var(--fg) 25%,var(--line))}.colh{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border:0;background:transparent;color:var(--fg);font:inherit;text-align:left;cursor:pointer}.colh .colt{order:2;flex:1;font-size:15.5px;min-width:0}.colh .rep-ic{order:1}.colcard.open .rep-pm{background:var(--fg);color:var(--bg);border-color:var(--fg)}.colb{padding:0 16px 16px}
 .mshd{display:flex!important;align-items:center;gap:14px!important;cursor:pointer;font-size:15.5px!important;min-height:38px}.mshd .rep-ic{order:-1}.mshd>.msx{order:3;margin-left:auto!important;margin-right:0!important;width:28px!important;height:28px!important;border-radius:50%!important;background:var(--surface2)!important;border:1px solid var(--line)!important;color:var(--fg)!important;font-size:17px!important;flex:none}.mshd>.msx[aria-expanded="true"]{background:var(--fg)!important;color:var(--bg)!important;border-color:var(--fg)!important}
 .rep-t{order:2;flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.rep-t b{font-size:15.5px}
 .rep-t .mut{font-size:13px}
@@ -482,7 +483,29 @@ const TR_EN = [['Chase tarjeta', 'Chase card'], ['Poco stock', 'Low stock'], ['S
 const TR_RE = new RegExp(TR_EN.map(([a]) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).sort((x, y) => y.length - x.length).join('|'), 'g'); const TR_MAP = Object.fromEntries(TR_EN);
 function xEN(v) { if (typeof v !== 'string' || !v) return v; TR_RE.lastIndex = 0; return v.replace(TR_RE, (m) => TR_MAP[m]); }
 function trEN(root) { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (TR_RE.test(n.nodeValue)) { TR_RE.lastIndex = 0; n.nodeValue = n.nodeValue.replace(TR_RE, (m) => TR_MAP[m]).replace(/\bel (\d{1,2} [A-Z][a-z]{2})/g, 'on $1'); } TR_RE.lastIndex = 0; } }
-function render() { $('#main').innerHTML = `<div class="view">${VIEWS[state.tab]()}</div>`; AFTER[state.tab] && AFTER[state.tab](); try { trEN($('#main')); } catch (e) {} try { repDeco(); } catch (e) {} }
+function render() { $('#main').innerHTML = `<div class="view">${VIEWS[state.tab]()}</div>`; AFTER[state.tab] && AFTER[state.tab](); try { trEN($('#main')); } catch (e) {} try { repDeco(); } catch (e) {} try { colDeco(); } catch (e) {} }
+function colDeco() {
+  if (state.tab === 'resumen') return;
+  if (window.__colTab !== state.tab) { window.__colTab = state.tab; window.__colOpen = {}; }
+  const OPEN = window.__colOpen || (window.__colOpen = {});
+  const PAL = ['#3B6E9E', '#C0652B', '#1F8A5B', '#B08BD9', '#E0A04B', '#C2496A', '#4FA3B8', '#2B5C8A', '#D9578A', '#6E8B3D'];
+  const nav = document.querySelector(`.tabs [data-tab="${state.tab}"] svg`);
+  let n = 0;
+  document.querySelectorAll('#main section.card').forEach((card) => {
+    if (card.classList.contains('rep-item') || card.closest('.rep-item') || card.dataset.col) return;
+    const h = card.firstElementChild; if (!h || h.tagName !== 'H3' || h.querySelector('button')) return;
+    if (card.children.length < 2) return;
+    const title = (h.textContent || '').trim(); const key = state.tab + '|' + title; card.dataset.col = '1';
+    const body = document.createElement('div'); body.className = 'colb'; while (h.nextSibling) body.appendChild(h.nextSibling);
+    const hd = document.createElement('button'); hd.type = 'button'; hd.className = 'colh';
+    const ic = document.createElement('span'); ic.className = 'rep-ic'; ic.setAttribute('aria-hidden', 'true'); ic.style.background = PAL[n++ % PAL.length]; ic.innerHTML = nav ? nav.outerHTML : '';
+    const t = document.createElement('b'); t.className = 'colt'; t.textContent = title;
+    const pm = document.createElement('span'); pm.className = 'rep-pm'; pm.setAttribute('aria-hidden', 'true');
+    hd.append(ic, t, pm); h.replaceWith(hd); card.appendChild(body); card.classList.add('colcard');
+    const set = (o) => { body.hidden = !o; pm.textContent = o ? '−' : '+'; hd.setAttribute('aria-expanded', String(o)); card.classList.toggle('open', o); };
+    set(!!OPEN[key]); hd.addEventListener('click', () => { OPEN[key] = !OPEN[key]; set(OPEN[key]); });
+  });
+}
 function repDeco() {
   const sv = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const IC = [
