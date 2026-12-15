@@ -301,9 +301,9 @@ table.t .r{text-align:right;font-family:var(--mono);font-size:12.5px;white-space
 .liq .s{font-size:12px;color:var(--muted)}
 
 .tabs button{border:0;background:none;display:grid;justify-items:center;gap:3px;padding:6px 0;border-radius:12px;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;position:relative}
-@media (max-width:440px){.tabs button svg{width:20px;height:20px}.tabs button{font-size:8.5px;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tabs .tl-full{display:none}}
+@media (max-width:440px){.tabs button svg{width:26px;height:26px;padding:5px}.tabs button{font-size:8.5px;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tabs .tl-full{display:none}}
 @media (min-width:441px){.tabs .tl-short{display:none}}
-.tabs button svg{width:22px;height:22px}
+.tabs button svg{width:30px;height:30px;padding:6px;box-sizing:border-box;border-radius:9px;background:var(--tc,#888);color:#fff;stroke-width:2.2}.tabs [data-tab="resumen"]{--tc:#5B5BD6}.tabs [data-tab="amazon"]{--tc:#E0A04B}.tabs [data-tab="margins"]{--tc:#B08BD9}.tabs [data-tab="bancos"]{--tc:#1F8A5B}.tabs [data-tab="inventario"]{--tc:#C0652B}.tabs [data-tab="finances"]{--tc:#2B5C8A}.tabs [data-tab="competitors"]{--tc:#C2496A}.tabs [data-tab="marketing"]{--tc:#D9578A}.tabs [data-tab="training"]{--tc:#6E8B3D}.tabs [data-tab="amzops"]{--tc:#232F3E}.tabs [data-tab="testing"]{--tc:#9A7B4F}.tabs button[aria-current="page"] svg{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--tc)}
 .tabs button[aria-current="page"]{color:var(--accent)}
 .tabs button[aria-current="page"]::after{content:"";position:absolute;top:-9px;width:22px;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
 .badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--bad);color:#fff;font-size:10.5px;font-family:var(--mono);display:grid;place-items:center}
