@@ -736,8 +736,12 @@ function summaryView() {
   const css = `<style>.sumc{margin-bottom:14px}.sk5{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.sk5>div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface);border-top:4px solid var(--c)}.sk5 .l{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:.05em;text-transform:uppercase}.sm2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.sm2 small{display:block;font-size:11px;color:var(--muted)}.sm2 b{display:block;font-size:20px;font-family:var(--mono,ui-monospace);margin:2px 0}.sm2 span{font-size:12px;color:var(--muted)}
   .bkt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.bkt th{font-size:11px;color:var(--muted);font-weight:700;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.bkt td{padding:5px 8px;text-align:right;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);white-space:nowrap}.bkt .l{text-align:left}</style>`;
   const OP = state.sumOpen || {};
-  const sec = (t, k, body) => { const open = !!OP[k]; return `<div class="sumsec"><button class="sumsec-h" data-sumsec="${k}" aria-expanded="${open}"><span class="sumsec-pm" aria-hidden="true">${open ? '−' : '+'}</span><span>${t}</span></button>${open ? body() : ''}</div>`; };
-  let h = css + '<style>.sumsec-h{display:flex;align-items:center;gap:10px;margin:22px 0 8px;font-size:18px;font-weight:800;font-family:inherit;color:var(--fg);background:none;border:0;padding:0;cursor:pointer;text-align:left}.sumsec-pm{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);font-size:18px;line-height:1}.sumsec-h[aria-expanded="false"] .sumsec-pm{background:var(--accent);color:#16110C;border-color:transparent}</style>';
+  let MS = []; try { MS = sumSecMeta(); } catch (e) {}
+  const MI = { sales: 0, margins: 1, cash: 2, inv: 3, plan: 4, pl: 5, bs: 6, comp: 7 };
+  const ico = (t) => { const el = document.querySelector(`.tabs [data-tab="${t}"] svg`); return el ? el.outerHTML : ''; };
+  const sec = (t, k, body) => { const open = !!OP[k]; const m = MS[MI[k]] || { c: 'var(--accent)', sub: '', big: '', tab: 'resumen' };
+    return `<div class="sumsec${open ? ' open' : ''}"><button class="sumrow" data-sumsec="${k}" aria-expanded="${open}"><span class="ic" style="background:${m.c}">${ico(m.tab)}</span><span class="t"><b>${t}</b><span>${m.sub}</span></span><span class="v">${m.big}</span><span class="pm" aria-hidden="true">${open ? '−' : '+'}</span></button>${open ? `<div class="sumbody">${body()}</div>` : ''}</div>`; };
+  let h = css + '<style>.sumrow{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:0 0 8px;cursor:pointer;font-family:inherit;color:var(--fg);text-align:left}.sumrow:hover{border-color:color-mix(in srgb,var(--fg) 25%,var(--line))}.sumrow .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;flex:none}.sumrow .ic svg{width:20px;height:20px}.sumrow .t{flex:1;min-width:0}.sumrow .t b{display:block;font-size:15.5px}.sumrow .t span{font-size:12.5px;color:var(--muted)}.sumrow .v{font-family:var(--mono,ui-monospace);font-weight:800;font-size:15px;white-space:nowrap}.sumrow .pm{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);font-weight:800;flex:none}.sumsec.open .sumrow .pm{background:var(--fg);color:var(--bg)}.sumbody{margin:0 0 18px}@media(max-width:600px){.sumrow .v{display:none}}.sumsec-h{display:flex;align-items:center;gap:10px;margin:22px 0 8px;font-size:18px;font-weight:800;font-family:inherit;color:var(--fg);background:none;border:0;padding:0;cursor:pointer;text-align:left}.sumsec-pm{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);font-size:18px;line-height:1}.sumsec-h[aria-expanded="false"] .sumsec-pm{background:var(--accent);color:#16110C;border-color:transparent}</style>';
   h += sec('Sales', 'sales', () => consViz([1]));
   h += sec('Margins', 'margins', () => sumMargins());
   h += sec('Cash', 'cash', () => bkViz([1]) + sumCashCmp());
@@ -1604,6 +1608,23 @@ function adsExpPage() { const sel = (state.axC && state.axC.length ? state.axC :
   if (!X) return AX_CSS + nav + '<section class="card"><h3>AMZ ads expense</h3><p class="mut" style="margin:0">No data yet.</p></section>';
   const ttl = sel.length > 1 ? 'USA + UK' : AX_NM[sel[0]];
   return AX_CSS + nav + `<section class="card" style="margin-bottom:14px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px"><h3 style="margin:0">AMZ ads expense · HUNTER ${ttl} · 2026</h3><p class="hint" style="margin:0">Amazon Ads invoices to ${axD(X.A.asOf)} · USD</p></div>${axKpis(X)}${axF1(X)}</section><section class="card">${axF4(X)}<p class="hint" style="margin-top:12px">${esc(X.A.notes)}${sel.includes('US') ? ' An invoice written off and refunded by Amazon in April ($503, re-billed in May as $502) is counted once.' : ''} Spain, France and Italy ads (stopped in January) are not included.</p></section>`; }
+function sumSecMeta() {
+  const n0 = (v) => nfE(0).format(Math.round(v || 0));
+  const ico = (t) => { const el = document.querySelector(`.tabs [data-tab="${t}"] svg, [data-tab="${t}"] svg`); return el ? el.outerHTML : ''; };
+  const T = D.testing_plan; const fdm = (x) => (x ? `${fdEN(x).d} ${fdEN(x).m}` : '–');
+  const sm = D.informes.stock_modelo; const fl = sm.fotos[Object.keys(sm.fotos).sort().pop()]; let iu = 0, iv = 0; fl.filas.forEach((r) => { if (r.codigo === 'CASTER') return; const u = r.valores.reduce((a, b) => a + (b || 0), 0); iu += u; iv += u * (sm.precios[r.codigo] || 0); });
+  const S = [
+    { k: 'Sales', tab: 'amazon', c: '#E0A04B', big: '$' + n0(D.resumen.ventas_usd / 1000) + 'K', sub: 'Sales 2026 · QuickBooks · to ' + fdm(D.corte) },
+    { k: 'Margins', tab: 'margins', c: '#B08BD9', big: '4 channels', sub: 'By channel and model · to 30 Nov' },
+    { k: 'Cash', tab: 'bancos', c: '#1F8A5B', big: '$' + n0(D.resumen.caja_usd / 1000) + 'K', sub: 'Banks at 14 Dec · 3 companies' },
+    { k: 'Inventory', tab: 'inventario', c: '#C0652B', big: n0(iu) + ' u', sub: '$' + n0(iv / 1000) + 'K at cost · all warehouses' },
+    { k: 'Supply plan 2027', tab: 'inventario', c: '#3B6E9E', big: fdm((T && T.amazon.HUS.shipments[0] || {}).date), sub: 'Next shipment to Amazon USA' },
+    { k: 'P&L summary', tab: 'finances', c: '#2B5C8A', big: '$' + n0(D.resumen.resultado_usd / 1000) + 'K', sub: 'Net income 2026 · QuickBooks' },
+    { k: 'Balance Sheet', tab: 'finances', c: '#4FA3B8', big: '4 companies', sub: '31 Dec 2025 vs 2026' },
+    { k: 'Competitors', tab: 'competitors', c: '#C2496A', big: 'Amazon USA', sub: 'Data as of 26 Nov 2026' },
+  ];
+  return S;
+}
 function tstSumFormats() {
   const n0 = (v) => nfE(0).format(Math.round(v || 0));
   const ico = (t) => { const el = document.querySelector(`.tabs [data-tab="${t}"] svg, [data-tab="${t}"] svg`); return el ? el.outerHTML : ''; };
@@ -2371,7 +2392,7 @@ function a3Init() { if (A3.init) return; A3.init = true; a3Sel();
       first = false; if (state.tab === 'marketing') { const y = scrollY; render(); scrollTo({ top: y }); } }, () => { A3.mode = 'local'; A3.ref = null; });
   } catch (e) {} })(); }
 const VIEWS = {
-  testing() { return tstSumFormats(); },
+  testing() { return tstInnovad(); },
   training() { return trainingView(); },
   amzops() { return amzOpsView(); },
   questions() {
