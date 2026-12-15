@@ -741,6 +741,7 @@ function summaryView() {
   h += sec('Margins') + sumMargins();
   h += sec('Cash') + bkViz([1]) + sumCashCmp();
   h += sec('Inventory') + sumInventory();
+  if (D.testing_plan) h += sec('Supply plan 2027 · when to send and produce') + tstTimelines(true) + '<p class="hint" style="margin:8px 0 0">Details in Inventory › Reports › Supply plan 2027.</p>';
   h += sec('P&amp;L summary') + plViz([2]);
   h += sec('Balance Sheet') + bsViz([2]);
   h += sec('Competitors') + sumCompetitors();
@@ -1602,7 +1603,7 @@ function adsExpPage() { const sel = (state.axC && state.axC.length ? state.axC :
   if (!X) return AX_CSS + nav + '<section class="card"><h3>AMZ ads expense</h3><p class="mut" style="margin:0">No data yet.</p></section>';
   const ttl = sel.length > 1 ? 'USA + UK' : AX_NM[sel[0]];
   return AX_CSS + nav + `<section class="card" style="margin-bottom:14px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px"><h3 style="margin:0">AMZ ads expense · HUNTER ${ttl} · 2026</h3><p class="hint" style="margin:0">Amazon Ads invoices to ${axD(X.A.asOf)} · USD</p></div>${axKpis(X)}${axF1(X)}</section><section class="card">${axF4(X)}<p class="hint" style="margin-top:12px">${esc(X.A.notes)}${sel.includes('US') ? ' An invoice written off and refunded by Amazon in April ($503, re-billed in May as $502) is counted once.' : ''} Spain, France and Italy ads (stopped in January) are not included.</p></section>`; }
-function tstTimelines() {
+function tstTimelines(three) {
   const T = D.testing_plan; if (!T) return '<section class="card"><p class="hint">No plan data.</p></section>';
   const n0 = (v) => nfE(0).format(Math.round(v || 0));
   const fd = (s) => { const x = fdEN(s); return `${x.d} ${x.m} ${x.y}`; };
@@ -1632,6 +1633,7 @@ function tstTimelines() {
   const H = 110, GAP = 18; const mxA = Math.max(1, ...A.map((x) => x.v)), mxW = Math.max(1, ...W.map((x) => x.v)), mxP = Math.max(1, ...P.map((x) => x.v)); const tot = 3 * H + 2 * GAP;
   const lanes = [['Amazon', A, mxA], ['Warehouse', W, mxW], ['Production', P, mxP]].map(([n, it, mx], i) => `<span class="lane" style="top:${i * (H + GAP) + 2}px">${n}</span>${i ? `<span class="sep" style="top:${i * (H + GAP) - GAP / 2}px"></span>` : ''}${bars(it, H, i * (H + GAP), mx)}`).join('');
   const c4 = `<section class="card tl2"><h3 style="margin:0">Everything in one chart</h3><p class="hint" style="margin:2px 0 6px">The three plans on one time line, one band each (same colours as above). Probably too busy for the Summary.</p>${legend([...Object.values(MC), ...PL])}<div class="cv2" style="height:${tot + 26}px;margin-left:84px">${axis(tot)}${lanes}</div></section>`;
+  if (three) return css + `<div style="display:grid;gap:12px">${c1}${c2}${c3}</div>`;
   return css + head + c1 + c2 + c3 + c4;
 }
 function tstPlan() {
@@ -2802,7 +2804,7 @@ function repFoto(R, f) {
 }
 function informesView() {
   const RS = D.informes || {};
-  const list = [{ id: 'stock_modelo', body: () => stockModeloBody('stock_modelo') }, { id: 'supply_plan', body: () => tstPlan() }, { id: 'stock_amazon', body: () => amzCobBody('stock_amazon') }, { id: 'amazon_cobertura', body: () => amzCobBody('amazon_cobertura') }].filter((x) => (x.id === 'supply_plan' ? D.testing_plan : RS[x.id]));
+  const list = [{ id: 'stock_modelo', body: () => stockModeloBody('stock_modelo') }, { id: 'supply_plan', body: () => `<div style="margin:0 0 12px">${tstTimelines(true)}</div>` + tstPlan() }, { id: 'stock_amazon', body: () => amzCobBody('stock_amazon') }, { id: 'amazon_cobertura', body: () => amzCobBody('amazon_cobertura') }].filter((x) => (x.id === 'supply_plan' ? D.testing_plan : RS[x.id]));
   if (!list.length) return '<div class="card mut">No reports yet.</div>';
   return list.map(({ id, body }) => {
     const R = id === 'supply_plan' ? { titulo: 'Supply plan 2027 · when to send to Amazon, to warehouses and to produce' } : RS[id]; const fechas = Object.keys(R.fotos || {}).sort(); const last = fechas[fechas.length - 1];
