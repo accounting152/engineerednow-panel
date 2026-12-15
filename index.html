@@ -1611,7 +1611,7 @@ function adsExpPage() { const sel = (state.axC && state.axC.length ? state.axC :
 function tstBsFormats(only) {
   const B = (D.informes || {}).bs; if (!B) return '<section class="card"><p class="hint">No balance data.</p></section>';
   const p = bsDate(B), b = B.base, ps = [b, p], lb = (q) => B.labels[q];
-  const S = (nd, q) => bsSum(nd, q, undefined); const top = (n) => B.arbol.find((s) => s.n === n); const A = top('Assets'), L = top('Liabilities'), E = top('Equity');
+  const CO = only && BS_CO.includes(state.bsCo) ? state.bsCo : ''; const S = (nd, q) => bsSum(nd, q, CO || undefined); const top = (n) => B.arbol.find((s) => s.n === n); const A = top('Assets'), L = top('Liabilities'), E = top('Equity');
   const kids = (nd) => (nd && nd.k ? nd.k.filter((c) => bsNz(c, ps)) : []);
   const parts = (nd) => { const out = []; kids(nd).forEach((c) => { const gk = kids(c); if (nd === A && gk.length && /Current/i.test(c.n)) gk.forEach((g) => out.push(g)); else out.push(c); }); return out; };
   const pa = parts(A), pl = parts(L);
@@ -1631,7 +1631,7 @@ function tstBsFormats(only) {
   const bar = (list, q) => { const t = list.reduce((a, x) => a + Math.max(0, S(x.nd, q)), 0) || 1; return `<div class="seg2">${list.map((x) => { const v = Math.max(0, S(x.nd, q)); const w = v / t * 100; return v ? `<div title="${esc(x.n)}: ${k(v)}" style="width:${w}%;background:${col(x.n)}">${w > 12 ? esc(x.n.replace(' Liabilities', '').replace('Other Current Assets', 'Other current').replace('Bank Accounts', 'Banks')) + ' ' + k(v) : w > 6 ? k(v) : ''}</div>` : ''; }).join('')}</div>`; };
   const AS = blocks.filter((x) => x.side === 'A'), LE = blocks.filter((x) => x.side !== 'A');
   const b1 = `<div class="bf">${ps.map((q) => `<div style="margin:6px 0 14px"><b style="font-size:14px">${esc(lb(q))}</b><div class="row"><span class="l"><b>Assets</b>what we own</span>${bar(AS, q)}<span class="v">${k(S(A, q))}</span></div><div class="row"><span class="l"><b>Liabilities + equity</b>how it is financed</span>${bar(LE, q)}<span class="v">${k(S(L, q) + S(E, q))}</span></div></div>`).join('')}${legend}</div>`;
-  if (only) return css + `<section class="card"><b style="font-size:16px">Assets vs how they are financed</b><p class="hint" style="margin:2px 0 12px">Engineered Now (all four companies) · ${esc(lb(b))} vs ${esc(lb(p))} · US$</p>${b1}</section>`;
+  if (only) return css + `<section class="card"><div class="seg" role="group" aria-label="Company" style="flex-wrap:wrap;max-width:100%;margin:0 0 12px">${[['', 'Engineered Now (total)']].concat(BS_CO.map((c) => [c, c])).map(([v, l]) => `<button aria-pressed="${CO === v}" data-bsco="${v}">${l}</button>`).join('')}</div><b style="font-size:16px">Assets vs how they are financed</b><p class="hint" style="margin:2px 0 12px">${CO ? esc(CO) : 'Engineered Now (all four companies)'} · ${esc(lb(b))} vs ${esc(lb(p))} · US$</p>${b1}</section>`;
   const o1 = wrap(1, 'Two bars per date', 'For each date, one bar with what we own and one with how it is financed, both at 100%. Easy to read the mix at a glance; totals on the right.', b1);
   // 2 · butterfly
   const mx = Math.max(1, ...blocks.map((x) => Math.max(...ps.map((q) => Math.abs(S(x.nd, q))))));
