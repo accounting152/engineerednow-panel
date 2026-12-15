@@ -748,7 +748,7 @@ function summaryView() {
   h += sec('Inventory', 'inv', () => sumInventory());
   if (D.testing_plan) h += sec('Supply plan 2027 · when to send and produce', 'plan', () => tstTimelines(true) + '<p class="hint" style="margin:8px 0 0">Details in Inventory › Reports › Supply plan 2027.</p>');
   h += sec('P&amp;L summary', 'pl', () => plViz([2]));
-  h += sec('Balance Sheet', 'bs', () => bsViz([2]));
+  h += sec('Balance Sheet', 'bs', () => tstBsFormats(true));
   h += sec('Competitors', 'comp', () => sumCompetitors());
   return h;
 }
@@ -1608,7 +1608,7 @@ function adsExpPage() { const sel = (state.axC && state.axC.length ? state.axC :
   if (!X) return AX_CSS + nav + '<section class="card"><h3>AMZ ads expense</h3><p class="mut" style="margin:0">No data yet.</p></section>';
   const ttl = sel.length > 1 ? 'USA + UK' : AX_NM[sel[0]];
   return AX_CSS + nav + `<section class="card" style="margin-bottom:14px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px"><h3 style="margin:0">AMZ ads expense · HUNTER ${ttl} · 2026</h3><p class="hint" style="margin:0">Amazon Ads invoices to ${axD(X.A.asOf)} · USD</p></div>${axKpis(X)}${axF1(X)}</section><section class="card">${axF4(X)}<p class="hint" style="margin-top:12px">${esc(X.A.notes)}${sel.includes('US') ? ' An invoice written off and refunded by Amazon in April ($503, re-billed in May as $502) is counted once.' : ''} Spain, France and Italy ads (stopped in January) are not included.</p></section>`; }
-function tstBsFormats() {
+function tstBsFormats(only) {
   const B = (D.informes || {}).bs; if (!B) return '<section class="card"><p class="hint">No balance data.</p></section>';
   const p = bsDate(B), b = B.base, ps = [b, p], lb = (q) => B.labels[q];
   const S = (nd, q) => bsSum(nd, q, undefined); const top = (n) => B.arbol.find((s) => s.n === n); const A = top('Assets'), L = top('Liabilities'), E = top('Equity');
@@ -1630,7 +1630,9 @@ function tstBsFormats() {
   // 1 · two 100% bars per date
   const bar = (list, q) => { const t = list.reduce((a, x) => a + Math.max(0, S(x.nd, q)), 0) || 1; return `<div class="seg2">${list.map((x) => { const v = Math.max(0, S(x.nd, q)); const w = v / t * 100; return v ? `<div title="${esc(x.n)}: ${k(v)}" style="width:${w}%;background:${col(x.n)}">${w > 12 ? esc(x.n.replace(' Liabilities', '').replace('Other Current Assets', 'Other current').replace('Bank Accounts', 'Banks')) + ' ' + k(v) : w > 6 ? k(v) : ''}</div>` : ''; }).join('')}</div>`; };
   const AS = blocks.filter((x) => x.side === 'A'), LE = blocks.filter((x) => x.side !== 'A');
-  const o1 = wrap(1, 'Two bars per date', 'For each date, one bar with what we own and one with how it is financed, both at 100%. Easy to read the mix at a glance; totals on the right.', `<div class="bf">${ps.map((q) => `<div style="margin:6px 0 14px"><b style="font-size:14px">${esc(lb(q))}</b><div class="row"><span class="l"><b>Assets</b>what we own</span>${bar(AS, q)}<span class="v">${k(S(A, q))}</span></div><div class="row"><span class="l"><b>Liabilities + equity</b>how it is financed</span>${bar(LE, q)}<span class="v">${k(S(L, q) + S(E, q))}</span></div></div>`).join('')}${legend}</div>`);
+  const b1 = `<div class="bf">${ps.map((q) => `<div style="margin:6px 0 14px"><b style="font-size:14px">${esc(lb(q))}</b><div class="row"><span class="l"><b>Assets</b>what we own</span>${bar(AS, q)}<span class="v">${k(S(A, q))}</span></div><div class="row"><span class="l"><b>Liabilities + equity</b>how it is financed</span>${bar(LE, q)}<span class="v">${k(S(L, q) + S(E, q))}</span></div></div>`).join('')}${legend}</div>`;
+  if (only) return css + `<section class="card"><b style="font-size:16px">Assets vs how they are financed</b><p class="hint" style="margin:2px 0 12px">Engineered Now (all four companies) · ${esc(lb(b))} vs ${esc(lb(p))} · US$</p>${b1}</section>`;
+  const o1 = wrap(1, 'Two bars per date', 'For each date, one bar with what we own and one with how it is financed, both at 100%. Easy to read the mix at a glance; totals on the right.', b1);
   // 2 · butterfly
   const mx = Math.max(1, ...blocks.map((x) => Math.max(...ps.map((q) => Math.abs(S(x.nd, q))))));
   const half = (list, side) => `<div class="half"><h5>${side === 'A' ? 'Assets' : 'Liabilities + equity'}</h5>${list.map((x) => `<div style="margin:10px 0 2px;font-size:12.5px;font-weight:700">${esc(x.n)}</div>${ps.map((q, i) => { const v = S(x.nd, q); return `<div class="bl r"><i style="width:${Math.max(2, Math.abs(v) / mx * 70)}%;background:${col(x.n)};opacity:${i ? 1 : .45}"></i><span><b>${k(v)}</b> <span class="mut">${i ? esc(lb(q)) : esc(lb(q))}</span></span></div>`; }).join('')}`).join('')}</div>`;
@@ -2435,7 +2437,7 @@ function a3Init() { if (A3.init) return; A3.init = true; a3Sel();
       first = false; if (state.tab === 'marketing') { const y = scrollY; render(); scrollTo({ top: y }); } }, () => { A3.mode = 'local'; A3.ref = null; });
   } catch (e) {} })(); }
 const VIEWS = {
-  testing() { return tstBsFormats(); },
+  testing() { return tstInnovad(); },
   training() { return trainingView(); },
   amzops() { return amzOpsView(); },
   questions() {
