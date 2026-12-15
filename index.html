@@ -2770,7 +2770,7 @@ function repFoto(R, f) {
 }
 function informesView() {
   const RS = D.informes || {};
-  const list = [{ id: 'stock_modelo', body: () => stockModeloBody('stock_modelo') }, { id: 'stock_amazon', body: () => amzCobBody('stock_amazon') }, { id: 'amazon_cobertura', body: () => amzCobBody('amazon_cobertura') }, { id: 'supply_plan', body: () => tstPlan() }].filter((x) => (x.id === 'supply_plan' ? D.testing_plan : RS[x.id]));
+  const list = [{ id: 'stock_modelo', body: () => stockModeloBody('stock_modelo') }, { id: 'supply_plan', body: () => tstPlan() }, { id: 'stock_amazon', body: () => amzCobBody('stock_amazon') }, { id: 'amazon_cobertura', body: () => amzCobBody('amazon_cobertura') }].filter((x) => (x.id === 'supply_plan' ? D.testing_plan : RS[x.id]));
   if (!list.length) return '<div class="card mut">No reports yet.</div>';
   return list.map(({ id, body }) => {
     const R = id === 'supply_plan' ? { titulo: 'Supply plan 2027 · when to send to Amazon, to warehouses and to produce' } : RS[id]; const fechas = Object.keys(R.fotos || {}).sort(); const last = fechas[fechas.length - 1];
