@@ -492,7 +492,7 @@ function colDeco() {
   const nav = document.querySelector(`.tabs [data-tab="${state.tab}"] svg`);
   let n = 0;
   document.querySelectorAll('#main section.card').forEach((card) => {
-    if (card.classList.contains('rep-item') || card.closest('.rep-item') || card.dataset.col) return;
+    if (card.classList.contains('rep-item') || card.closest('.rep-item, .rep-body') || card.dataset.col) return; { let pv = card.previousElementSibling; while (pv && pv.tagName === 'STYLE') pv = pv.previousElementSibling; if (pv && pv.classList.contains('rep-item') && pv.classList.contains('open')) return; }
     const h = card.firstElementChild; if (!h || h.tagName !== 'H3' || h.querySelector('button')) return;
     if (card.children.length < 2) return;
     const title = (h.textContent || '').trim(); const key = state.tab + '|' + title; card.dataset.col = '1';
@@ -2585,7 +2585,7 @@ finances() {
     h += `<section class="card rep-item${open ? ' open' : ''}" style="margin-top:12px"><button class="rep-head" data-doctoggle="${esc(d.id)}" aria-expanded="${open}"><span class="rep-pm" aria-hidden="true">${open ? '−' : '+'}</span><span class="rep-t"><b>${esc(d.titulo)}</b><span class="mut">${esc(d.sub)} · PDF · ${esc(d.fecha)}</span></span></button></section>${open ? `<div class="rep-body">${docBody(d)}</div>` : ''}`; });
   if (B) { const open = !!(state.repOpen || {}).bs; const p = bsDate(B); const ta = (q) => bsSum(B.arbol[0], q);
     const sub = `Cash basis · total assets ${bsK(ta(B.base))}k at ${B.labels[B.base]} · ${bsK(ta(p))}k at ${B.labels[p]} · Hunter, Venandi, JEER, IPAI`;
-    h += `<section class="card rep-item${open ? ' open' : ''}" style="margin-top:12px"><button class="rep-head" data-bstoggle aria-expanded="${open}"><span class="rep-pm" aria-hidden="true">${open ? '−' : '+'}</span><span class="rep-t"><b>Balance Sheet</b><span class="mut">${esc(sub)}</span></span></button></section>${open ? `<div class="rep-body">${bsViz([1, 2, 3, 4]) + bsBody(B)}</div>` : ''}`; }
+    h += `<section class="card rep-item${open ? ' open' : ''}" style="margin-top:12px"><button class="rep-head" data-bstoggle aria-expanded="${open}"><span class="rep-pm" aria-hidden="true">${open ? '−' : '+'}</span><span class="rep-t"><b>Balance Sheet</b><span class="mut">${esc(sub)}</span></span></button></section>${open ? `<div class="rep-body">${bsViz([1, 2, 3]) + bsBody(B)}</div>` : ''}`; }
   return h;
 },
 competitors() { const sub = state.cmpSub || 'overview'; const seg = `<div class="seg" role="group" aria-label="Competitors section" style="margin:0 0 14px;max-width:420px"><button aria-pressed="${sub === 'overview'}" data-cmpsub="overview">Overview</button><button aria-pressed="${sub === 'files'}" data-cmpsub="files">Reports (Excel)</button></div>`; return seg + (sub === 'files' ? cmpFiles() : cmpTop() + VIEWS._competitorsMain()); },
