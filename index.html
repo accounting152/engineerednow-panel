@@ -3014,7 +3014,7 @@ function stockModeloBody(id) {
   const aviso = usada !== sel ? `<p class="hint" style="color:var(--warn)">No snapshot for ${fdEN(sel).d} ${fdEN(sel).m}: showing the most recent earlier one, from ${fdEN(usada).d} ${fdEN(usada).m} ${usada.slice(0, 4)}.</p>` : '';
   return cal + `<section class="card">
     <h3>${esc(R.titulo)} · ${fdEN(usada).d} ${fdEN(usada).m} ${usada.slice(0, 4)}</h3>${aviso}${chips}
-    ${id === 'stock_amazon' ? amzCobViews(M) : CMP ? amzU90('amazon_cobertura') + amzMktTable(M) : `<section class="kpis" style="margin:6px 0 12px">${kp}</section>`}
+    ${id === 'stock_amazon' ? amzCobViews(M) : CMP ? amzU90('amazon_cobertura') : `<section class="kpis" style="margin:6px 0 12px">${kp}</section>`}
     <div class="rtbl-wrap"><table class="rtbl"><thead>${g1}${g2}</thead><tbody>${filas}${row('Total headrests', totV, 'tot', null, valE((f) => f.codigo !== 'CASTER'))}${row('Total incl. CASTER', totC, 'tot', null, valE(() => true))}</tbody></table></div>
     <p class="hint" style="margin-top:8px">${esc(S.nota)} ${PR ? esc(R.precio_fuente) + ' Value = units × unit price. ' : ''}Source of each column (hover or tap the header): ${C.map((c) => `${c.empresa === 'HUNTER' ? 'Hunter' : c.empresa} ${c.nombre}: ${c.fuente}`).join(' · ')}.</p>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><button class="btn" data-rxls="${id}" style="height:44px;padding:0 16px">Download Excel</button><span class="mut" id="repMsg-${id}" style="font-size:13px"></span></div>
@@ -3158,7 +3158,7 @@ function amzCobBody(id) {
   return `<section class="card">
     <h3>${esc(R.titulo)} · stock at ${fdEN(usada).d} ${fdEN(usada).m} ${usada.slice(0, 4)}</h3>
     ${CMP ? `<div class="seg" role="group" aria-label="Market" style="display:flex;margin:4px 0 8px">${Object.keys(M.MKT).map((k) => `<button aria-pressed="${M.mkt === k}" data-amkt="${k}" style="flex:1;${M.mkt === k ? 'background:var(--accent);color:#fff' : ''}">${k}</button>`).join('')}</div><p class="hint" style="margin:-2px 0 8px">${M.mkt ? `Showing ${M.mkt}: its Amazon warehouse and its own warehouse, plus Taiwan and China. Tap ${M.mkt} again to see all markets.` : 'Tap a market to see only its Amazon warehouse and its own warehouse (Taiwan and China always at the end).'}</p>` : whChips}${perSeg}
-    ${id === 'stock_amazon' ? amzCobViews(M) : CMP ? amzU90('amazon_cobertura') + amzMktTable(M) : `<section class="kpis" style="margin:6px 0 12px">${kp}</section>`}
+    ${id === 'stock_amazon' ? amzCobViews(M) : CMP ? amzU90('amazon_cobertura') : `<section class="kpis" style="margin:6px 0 12px">${kp}</section>`}
     ${pend.length ? `<p class="hint" style="color:var(--warn)">Country sales pending for ${pend.map((a) => (a.etiqueta || (a.empresa === 'HUNTER' ? 'Hunter' : a.empresa) + ' ' + a.nombre)).join(', ')}: Seller Central login needed.</p>` : ''}
     ${id === 'stock_amazon' || CMP ? '' : `<div class="rtbl-wrap"><table class="rtbl cobt"><thead>${g1}${g2}</thead><tbody>${filas}${rowOf('Total headrests', 'tot', hr)}${rowOf('Total incl. CASTER', 'tot', codes)}</tbody></table></div>`}
     <p class="hint" style="margin-top:8px">Coverage traffic light: <span class="cb sem" style="background:${cobSem(20).css}">&lt; 90 days</span> <span class="cb sem" style="background:${cobSem(120).css}">90–180</span> <span class="cb sem" style="background:${cobSem(500).css}">&gt; 180</span> (the more extreme the value, the stronger the colour). ${esc(R.cobertura_nota)} ${esc(R.ventas_fuente)} ${esc(S.nota)}</p>
