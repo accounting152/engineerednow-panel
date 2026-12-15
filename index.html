@@ -767,7 +767,7 @@ function summaryView() {
   h += sec('Sales', 'sales', () => consViz([1]));
   h += sec('Margins', 'margins', () => sumMargins());
   h += sec('Banks', 'cash', () => bkViz([1]) + sumCashCmp());
-  h += sec('Inventory', 'inv', () => sumInventory());
+  h += sec('Inventory', 'inv', () => sumInventory() + (((D.informes || {}).amazon_cobertura) ? `<section class="card" style="margin-top:12px"><h3 style="margin:0 0 4px">Models under 90 days at Amazon</h3>${amzU90('amazon_cobertura')}</section>` : ''));
   if (D.testing_plan) h += sec('Supply plan 2027 · when to send and produce', 'plan', () => tstTimelines(true) + '<p class="hint" style="margin:8px 0 0">Details in Inventory › Reports › Supply plan 2027.</p>');
   h += sec('P&amp;L summary', 'pl', () => plViz([2]));
   h += sec('Balance Sheet', 'bs', () => tstBsFormats(true));
