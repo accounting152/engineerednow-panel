@@ -1630,7 +1630,7 @@ function tstPlan() {
   const MM = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const timeline = (items, color, lab) => { const mx = Math.max(1, ...items.map((x) => x.v)); const months = MM.map((m, i) => { const d = new Date(Date.UTC(i === 0 ? 2026 : 2027, i === 0 ? 11 : i - 1, 15)); const p = pos(d.toISOString().slice(0, 10)); const g = pos(new Date(Date.UTC(i === 0 ? 2026 : 2027, i === 0 ? 11 : i - 1, 1)).toISOString().slice(0, 10)); return `<span class="g" style="left:${g}%"></span><span class="m" style="left:${p}%">${m}</span>`; }).join(''); const seen = {}; return `<div class="tl">${months}${items.map((x) => { const n = seen[x.d] = (seen[x.d] || 0) + 1; return { ...x, off: (n - 1) * 30 }; }).map((x) => `<div class="d" style="left:calc(${pos(x.d)}% + ${x.off}px)" title="${esc(lab(x))}"><b>${n0(x.v)}</b><i style="height:${Math.round(14 + 50 * Math.sqrt(x.v / mx))}px;background:${x.c || color}"></i></div>`).join('')}</div><div style="height:22px"></div>`; };
   const rep = state.tpRep || 'amz';
-  const head = `<section class="card tq" style="margin-bottom:12px"><h3 style="margin:0 0 2px">Supply plan · test</h3><p class="hint" style="margin:2px 0 6px">Proposal for 2027 from the stock of ${fd(T.stock_date)}–15 Dec 2026 and the 2026 sales. Nothing is sent or ordered from here: it is a plan to review. Daily simulation to ${fd(T.horizon)}.</p>${seg('data-tprep', rep, [['amz', 'When to send to Amazon'], ['wh', 'When to send to Warehouse'], ['prod', 'When to produce']])}</section>`;
+  const head = `<section class="card tq" style="margin-bottom:12px"><h3 style="margin:0 0 2px">Supply plan 2027</h3><p class="hint" style="margin:2px 0 6px">Proposal for 2027 from the stock of ${fd(T.stock_date)}–15 Dec 2026 and the 2026 sales. Nothing is sent or ordered from here: it is a plan to review. Daily simulation to ${fd(T.horizon)}.</p>${seg('data-tprep', rep, [['amz', 'When to send to Amazon'], ['wh', 'When to send to Warehouse'], ['prod', 'When to produce']])}</section>`;
   const asm = `<details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">How this plan is calculated</summary><ul class="hint" style="margin:10px 0 0;padding-left:18px;line-height:1.5">${T.assumptions.map((a) => `<li style="margin-bottom:6px">${esc(a)}</li>`).join('')}</ul></details>`;
   const modsList = (o, mw) => `<div class="mods"${mw ? ` style="min-width:${mw}px"` : ''}>${Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, q]) => `<span>${sw(k)}<b>${k}</b>&nbsp;${n0(q)}</span>`).join('')}</div>`;
   let body = '';
@@ -2308,7 +2308,7 @@ function a3Init() { if (A3.init) return; A3.init = true; a3Sel();
       first = false; if (state.tab === 'marketing') { const y = scrollY; render(); scrollTo({ top: y }); } }, () => { A3.mode = 'local'; A3.ref = null; });
   } catch (e) {} })(); }
 const VIEWS = {
-  testing() { return tstPlan(); },
+  testing() { return tstInnovad(); },
   training() { return trainingView(); },
   amzops() { return amzOpsView(); },
   questions() {
@@ -2623,7 +2623,7 @@ _amazonMain() {
 
 inventario() {
   // Submenú Stock eliminado (2-nov-2026). Submenús: Reports + Int. Shipping Costs (1-dic-2026)
-  const nav = `<div class="seg cseg" role="group" aria-label="Inventory" style="margin-bottom:-10px"><button aria-pressed="${!['ship', 'awd', 'tvlamz'].includes(state.invSub)}" data-isub="informes">Reports</button><button aria-pressed="${state.invSub === 'ship'}" data-isub="ship">Int. Shipping Costs</button><button aria-pressed="${state.invSub === 'awd'}" data-isub="awd">TVL or AWD</button><button aria-pressed="${state.invSub === 'tvlamz'}" data-isub="tvlamz">TVL to AMZ</button></div>`;
+  const nav = `<div class="seg cseg" role="group" aria-label="Inventory" style="margin-bottom:-10px"><button aria-pressed="${!['ship', 'awd', 'tvlamz'].includes(state.invSub)}" data-isub="informes">Reports</button><button aria-pressed="${state.invSub === 'ship'}" data-isub="ship">Int. Shipping Costs</button><button aria-pressed="${state.invSub === 'tvlamz'}" data-isub="tvlamz">TVL to AMZ</button><button aria-pressed="${state.invSub === 'awd'}" data-isub="awd">TVL or AWD</button></div>`;
   return nav + (state.invSub === 'ship' ? shipView() : state.invSub === 'awd' ? awdView() : state.invSub === 'tvlamz' ? taView() : informesView());
   return subnav + VIEWS.inventarioStock();
 },
@@ -2770,11 +2770,12 @@ function repFoto(R, f) {
 }
 function informesView() {
   const RS = D.informes || {};
-  const list = [{ id: 'stock_modelo', body: () => stockModeloBody('stock_modelo') }, { id: 'stock_amazon', body: () => amzCobBody('stock_amazon') }, { id: 'amazon_cobertura', body: () => amzCobBody('amazon_cobertura') }, { id: 'plan_produccion', body: () => planBody('plan_produccion') }].filter((x) => RS[x.id]);
+  const list = [{ id: 'stock_modelo', body: () => stockModeloBody('stock_modelo') }, { id: 'stock_amazon', body: () => amzCobBody('stock_amazon') }, { id: 'amazon_cobertura', body: () => amzCobBody('amazon_cobertura') }, { id: 'supply_plan', body: () => tstPlan() }].filter((x) => (x.id === 'supply_plan' ? D.testing_plan : RS[x.id]));
   if (!list.length) return '<div class="card mut">No reports yet.</div>';
   return list.map(({ id, body }) => {
-    const R = RS[id]; const fechas = Object.keys(R.fotos || {}).sort(); const last = fechas[fechas.length - 1];
+    const R = id === 'supply_plan' ? { titulo: 'Supply plan 2027 · when to send to Amazon, to warehouses and to produce' } : RS[id]; const fechas = Object.keys(R.fotos || {}).sort(); const last = fechas[fechas.length - 1];
     let sub = '';
+    if (id === 'supply_plan') { const T = D.testing_plan; const f = (x) => (x ? `${fdEN(x).d} ${fdEN(x).m}` : '–'); const a = (T.amazon.HUS.shipments[0] || {}).date; const w = (T.warehouse.TVL.shipments[0] || {}).date; const o = T.production.orders[0]; sub = `Next: to Amazon USA ${f(a)} · China → TVL ${f(w)} · production ${o ? o.group.replace(/ \(.*\)/, '') + ' ' + f(o.order) : '–'}`; }
     if (R.filas && !R.fotos) { const n = R.filas.filter((f) => f.fecha_producir).sort((x, y) => x.fecha_producir.localeCompare(y.fecha_producir))[0]; sub = n ? `Next production: ${n.codigo} (${n.fabrica}) by ${fdEN(n.fecha_producir).d} ${fdEN(n.fecha_producir).m} ${n.fecha_producir.slice(0, 4)}` : ''; }
     if (last) { const S = R.fotos[last]; const u = S.filas.reduce((a, f) => a + f.valores.reduce((b, v) => b + v, 0), 0); const val = R.precios ? S.filas.reduce((a, f) => a + (R.precios[f.codigo] || 0) * f.valores.reduce((b, v) => b + v, 0), 0) : null;
       sub = `Latest snapshot: ${fdEN(last).d} ${fdEN(last).m} ${last.slice(0, 4)} · ${nfE(0).format(u)} units${val != null ? ' · ' + moneyE(val, R.moneda_precio || 'USD', 0) : ''}`; }
@@ -4972,6 +4973,7 @@ const AFTER = {
     document.querySelectorAll('[data-bsxls]').forEach((b) => b.addEventListener('click', () => downloadBS()));
   },
   inventario() {
+    { const go = (fn) => (e) => { const y = scrollY; fn(e.currentTarget); render(); scrollTo({ top: y }); }; document.querySelectorAll('[data-tprep]').forEach((b) => b.addEventListener('click', go((x) => { state.tpRep = x.dataset.tprep; }))); document.querySelectorAll('[data-tpamz]').forEach((b) => b.addEventListener('click', go((x) => { state.tpAmz = x.dataset.tpamz; }))); document.querySelectorAll('[data-tpwh]').forEach((b) => b.addEventListener('click', go((x) => { state.tpWh = x.dataset.tpwh; }))); }
     const keep = (fn) => { const y = scrollY; fn(); render(); scrollTo({ top: y }); };
     document.querySelectorAll('[data-isub]').forEach((b) => b.addEventListener('click', () => keep(() => { state.invSub = b.dataset.isub; })));
     document.querySelectorAll('[data-shdl]').forEach((b) => b.addEventListener('click', () => shipDownload()));
