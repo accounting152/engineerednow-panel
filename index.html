@@ -152,9 +152,11 @@ main{max-width:1100px;margin:0 auto;padding:6px max(16px,env(safe-area-inset-rig
 .ulegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .rep-item{padding:0;overflow:hidden}
 .rep-head{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:0;background:transparent;color:var(--fg);font:inherit;text-align:left;cursor:pointer}
-.rep-pm{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#16110C;font-size:22px;font-weight:800;line-height:1}
-.rep-item.open .rep-pm{background:var(--surface2);color:var(--fg);border:1px solid var(--line)}
-.rep-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rep-pm{flex:none;order:3;margin-left:auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);color:var(--fg);border:1px solid var(--line);font-size:17px;font-weight:800;line-height:1}
+.rep-item.open .rep-pm{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.rep-head{padding:14px 16px}.rep-item{border:1px solid var(--line)}.rep-item:hover{border-color:color-mix(in srgb,var(--fg) 25%,var(--line))}
+.rep-ic{flex:none;order:1;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff}.rep-ic svg{width:20px;height:20px}
+.rep-t{order:2;flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.rep-t b{font-size:15.5px}
 .rep-t .mut{font-size:13px}
 .rep-body{min-width:0;max-width:100%;display:grid;gap:14px;margin:-4px 0 0}
 .rep-body>*{min-width:0}
@@ -479,7 +481,23 @@ const TR_EN = [['Chase tarjeta', 'Chase card'], ['Poco stock', 'Low stock'], ['S
 const TR_RE = new RegExp(TR_EN.map(([a]) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).sort((x, y) => y.length - x.length).join('|'), 'g'); const TR_MAP = Object.fromEntries(TR_EN);
 function xEN(v) { if (typeof v !== 'string' || !v) return v; TR_RE.lastIndex = 0; return v.replace(TR_RE, (m) => TR_MAP[m]); }
 function trEN(root) { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (TR_RE.test(n.nodeValue)) { TR_RE.lastIndex = 0; n.nodeValue = n.nodeValue.replace(TR_RE, (m) => TR_MAP[m]).replace(/\bel (\d{1,2} [A-Z][a-z]{2})/g, 'on $1'); } TR_RE.lastIndex = 0; } }
-function render() { $('#main').innerHTML = `<div class="view">${VIEWS[state.tab]()}</div>`; AFTER[state.tab] && AFTER[state.tab](); try { trEN($('#main')); } catch (e) {} }
+function render() { $('#main').innerHTML = `<div class="view">${VIEWS[state.tab]()}</div>`; AFTER[state.tab] && AFTER[state.tab](); try { trEN($('#main')); } catch (e) {} try { repDeco(); } catch (e) {} }
+function repDeco() {
+  const sv = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const IC = [
+    [/summary/i, '<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>'],
+    [/payout|bank|cash|paid out/i, '<path d="M3 10 12 4l9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>'],
+    [/shipping|freight|transport|send|envío/i, '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>'],
+    [/order|invoice|line detail/i, '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>'],
+    [/refund|return/i, '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'],
+    [/model|month|units|chart|sales by/i, '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
+    [/stock|inventory|warehouse|supply|amazon/i, '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>'],
+    [/balance|p&l|profit|loss|tax|vat|account/i, '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.8 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/>'],
+  ];
+  const PAL = ['#E0A04B', '#B08BD9', '#1F8A5B', '#C0652B', '#3B6E9E', '#2B5C8A', '#4FA3B8', '#C2496A', '#D9578A', '#6E8B3D'];
+  document.querySelectorAll('#main .rep-head').forEach((h, i) => { if (h.querySelector('.rep-ic')) return; const t = (h.querySelector('.rep-t b') || h).textContent || ''; const m = IC.find(([re]) => re.test(t)); const nav = document.querySelector(`.tabs [data-tab="${state.tab}"] svg`);
+    const ic = document.createElement('span'); ic.className = 'rep-ic'; ic.setAttribute('aria-hidden', 'true'); ic.style.background = PAL[i % PAL.length]; ic.innerHTML = m ? sv(m[1]) : (nav ? nav.outerHTML : ''); h.prepend(ic); });
+}
 
 /* ---------- views ---------- */
 const pill = (estado) => { const [c, t] = ST[estado] || ['mut', estado]; return `<span class="pill ${c}">${esc(t)}</span>`; };
