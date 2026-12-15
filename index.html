@@ -1602,6 +1602,38 @@ function adsExpPage() { const sel = (state.axC && state.axC.length ? state.axC :
   if (!X) return AX_CSS + nav + '<section class="card"><h3>AMZ ads expense</h3><p class="mut" style="margin:0">No data yet.</p></section>';
   const ttl = sel.length > 1 ? 'USA + UK' : AX_NM[sel[0]];
   return AX_CSS + nav + `<section class="card" style="margin-bottom:14px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px"><h3 style="margin:0">AMZ ads expense · HUNTER ${ttl} · 2026</h3><p class="hint" style="margin:0">Amazon Ads invoices to ${axD(X.A.asOf)} · USD</p></div>${axKpis(X)}${axF1(X)}</section><section class="card">${axF4(X)}<p class="hint" style="margin-top:12px">${esc(X.A.notes)}${sel.includes('US') ? ' An invoice written off and refunded by Amazon in April ($503, re-billed in May as $502) is counted once.' : ''} Spain, France and Italy ads (stopped in January) are not included.</p></section>`; }
+function tstTimelines() {
+  const T = D.testing_plan; if (!T) return '<section class="card"><p class="hint">No plan data.</p></section>';
+  const n0 = (v) => nfE(0).format(Math.round(v || 0));
+  const fd = (s) => { const x = fdEN(s); return `${x.d} ${x.m} ${x.y}`; };
+  const t0 = new Date('2026-12-01'), t1 = new Date('2028-01-01'); const pos = (s) => Math.max(0, Math.min(100, (new Date(s) - t0) / (t1 - t0) * 100));
+  const MM = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const mdate = (i) => (i === 0 ? '2026-12-01' : `2027-${String(i).padStart(2, '0')}-01`);
+  const axis = (h) => MM.map((m, i) => { const a = pos(mdate(i)), b = pos(i === 12 ? '2028-01-01' : mdate(i + 1)); return `<span class="g" style="left:${a}%;height:${h}px"></span><span class="m" style="left:${(a + b) / 2}%;top:${h + 6}px">${m}${i === 1 ? " '27" : i === 0 ? " '26" : ''}</span>`; }).join('') + `<span class="now" style="left:${pos(T.asof)}%;height:${h}px"><em>Today</em></span>`;
+  // items: {d, v, c, lab, tag}; lane height h; clusters side by side
+  const bars = (items, h, top, mx) => { const s = items.slice().sort((a, b) => a.d.localeCompare(b.d) || b.v - a.v); let prev = -99;
+    return s.map((x) => { const p = Math.max(pos(x.d), prev + 2.5); prev = p; const hh = Math.round(10 + (h - 34) * Math.sqrt(x.v / mx)); return `<div class="b" style="left:${p}%;top:${top + h - hh - 16}px" title="${esc(x.lab)}"><b>${n0(x.v)}${x.tag === 'TW' ? ' TW' : ''}</b><i style="height:${hh}px;background:${x.c}"></i></div>`; }).join(''); };
+  const legend = (L) => `<div class="lg">${L.map(([t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;
+  const chart = (title, sub, items, L, h = 150) => { const mx = Math.max(1, ...items.map((x) => x.v)); const tot = items.filter((x) => x.d >= '2027-01-01').reduce((a, x) => a + x.v, 0); return `<section class="card tl2"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h3 style="margin:0">${title}</h3><span class="hint">${n0(items.filter((x) => x.d >= '2027-01-01').length)} in 2027 · ${n0(tot)} units</span></div><p class="hint" style="margin:2px 0 6px">${sub}</p>${legend(L)}<div class="cv2" style="height:${h + 26}px">${axis(h)}${bars(items, h, 0, mx)}</div></section>`; };
+  const MC = { HUS: ['Hunter USA', '#C0652B'], JUS: ['JEER USA', '#3B6E9E'], EU: ['Europe (Germany)', '#7A5AA6'], UK: ['UK', '#1F8A5B'], JP: ['Japan', '#D64545'] };
+  const WC = { TVL: ['TVL (USA)', '#C0652B'], DE: ['Germany', '#7A5AA6'], UK: ['UK', '#1F8A5B'], JP: ['Japan', '#D64545'] };
+  const GC = (g) => (/^H6/.test(g) ? '#9AA3AE' : /Classic Carbon/.test(g) ? '#2B5C8A' : /Remastered Carbon/.test(g) ? '#1F8A5B' : /Graphite/.test(g) ? '#7A5AA6' : /Mineral/.test(g) ? '#E0A04B' : /Onyx/.test(g) ? '#1F1F1F' : '#8A94A3');
+  const A = [], W = [], P = [];
+  Object.entries(T.amazon).forEach(([m, a]) => a.shipments.forEach((s) => A.push({ d: s.date, v: s.units, c: MC[m][1], lab: `${MC[m][0]} · leaves ${fd(s.date)} · ${n0(s.units)} units`, k: 'amz', who: MC[m][0] })));
+  Object.entries(T.warehouse).forEach(([w, a]) => a.shipments.forEach((s) => W.push({ d: s.date, v: s.units, c: WC[w][1], tag: s.origin === 'Taiwan' ? 'TW' : 'CN', lab: `${s.origin} → ${WC[w][0]} · leaves ${fd(s.date)}, arrives ${fd(s.arrive)} · ${n0(s.units)} units`, k: 'wh', who: WC[w][0] })));
+  T.production.orders.forEach((o) => P.push({ d: o.order, v: o.units, c: GC(o.group), lab: `Order ${o.group} · ${fd(o.order)}, ready ${fd(o.ready)} · ${n0(o.units)} units`, k: 'prod', who: o.group }));
+  const css = `<style>.tl2 .cv2{position:relative;margin:8px 14px 4px}.tl2 .g{position:absolute;top:0;border-left:1px dashed color-mix(in srgb,var(--line) 85%,transparent)}.tl2 .m{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--muted)}.tl2 .now{position:absolute;top:0;border-left:2px solid var(--bad)}.tl2 .now em{position:absolute;top:-2px;left:4px;font-size:10px;font-style:normal;color:var(--bad);font-weight:700}.tl2 .b{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px}.tl2 .b b{font-size:10.5px;font-family:var(--mono,ui-monospace)}.tl2 .b i{display:block;width:18px;border-radius:5px 5px 0 0}.tl2 .b s{text-decoration:none;font-size:9px;font-weight:800;color:var(--muted)}.tl2 .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:4px 0 4px}.tl2 .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.tl2 .lane{position:absolute;left:-74px;width:64px;text-align:right;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.tl2 .sep{position:absolute;left:0;right:0;border-top:1px solid var(--line)}</style>`;
+  const head = `<section class="card" style="margin-bottom:12px"><h3 style="margin:0 0 2px">Supply plan 2027 at a glance · test</h3><p class="hint" style="margin:2px 0 0">For the Summary: when to send and produce, from the plan in Inventory › Reports (stock ${fd(T.stock_date)}–15 Dec, sales to 14 Dec). Each bar is one shipment or order on the day it has to leave; the number on top is units. Hover a bar for details. Red line = today.</p></section>`;
+  const c1 = chart('When to send to Amazon', 'Shipments from our warehouses to Amazon, one colour per market.', A, Object.values(MC));
+  const c2 = chart('When to send to Warehouse', 'Sea shipments to our warehouses, one colour per warehouse; all from China except the one marked TW (from Taiwan).', W, Object.values(WC));
+  const PL = [...new Set(P.map((x) => x.who))].map((g) => [g, GC(g)]);
+  const c3 = chart('When to produce', 'Production orders in China (about 6 weeks), in the colour of the headrest.', P, PL.length ? PL : [['No orders', '#8A94A3']]);
+  // 4 all in one, three lanes
+  const H = 110, GAP = 18; const mxA = Math.max(1, ...A.map((x) => x.v)), mxW = Math.max(1, ...W.map((x) => x.v)), mxP = Math.max(1, ...P.map((x) => x.v)); const tot = 3 * H + 2 * GAP;
+  const lanes = [['Amazon', A, mxA], ['Warehouse', W, mxW], ['Production', P, mxP]].map(([n, it, mx], i) => `<span class="lane" style="top:${i * (H + GAP) + 2}px">${n}</span>${i ? `<span class="sep" style="top:${i * (H + GAP) - GAP / 2}px"></span>` : ''}${bars(it, H, i * (H + GAP), mx)}`).join('');
+  const c4 = `<section class="card tl2"><h3 style="margin:0">Everything in one chart</h3><p class="hint" style="margin:2px 0 6px">The three plans on one time line, one band each (same colours as above). Probably too busy for the Summary.</p>${legend([...Object.values(MC), ...PL])}<div class="cv2" style="height:${tot + 26}px;margin-left:84px">${axis(tot)}${lanes}</div></section>`;
+  return css + head + c1 + c2 + c3 + c4;
+}
 function tstPlan() {
   const T = D.testing_plan; if (!T) return '<section class="card"><h3>Testing</h3><p class="hint">No plan data.</p></section>';
   const n0 = (v) => (v == null ? '–' : nfE(0).format(Math.round(v)));
@@ -2308,7 +2340,7 @@ function a3Init() { if (A3.init) return; A3.init = true; a3Sel();
       first = false; if (state.tab === 'marketing') { const y = scrollY; render(); scrollTo({ top: y }); } }, () => { A3.mode = 'local'; A3.ref = null; });
   } catch (e) {} })(); }
 const VIEWS = {
-  testing() { return tstInnovad(); },
+  testing() { return tstTimelines(); },
   training() { return trainingView(); },
   amzops() { return amzOpsView(); },
   questions() {
