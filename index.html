@@ -156,6 +156,7 @@ main{max-width:1100px;margin:0 auto;padding:6px max(16px,env(safe-area-inset-rig
 .rep-item.open .rep-pm{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .rep-head{padding:14px 16px}.rep-item{border:1px solid var(--line)}.rep-item:hover{border-color:color-mix(in srgb,var(--fg) 25%,var(--line))}
 .rep-ic{flex:none;order:1;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff}.rep-ic svg{width:20px;height:20px}
+.mshd{display:flex!important;align-items:center;gap:14px!important;cursor:pointer;font-size:15.5px!important;min-height:38px}.mshd .rep-ic{order:-1}.mshd>.msx{order:3;margin-left:auto!important;margin-right:0!important;width:28px!important;height:28px!important;border-radius:50%!important;background:var(--surface2)!important;border:1px solid var(--line)!important;color:var(--fg)!important;font-size:17px!important;flex:none}.mshd>.msx[aria-expanded="true"]{background:var(--fg)!important;color:var(--bg)!important;border-color:var(--fg)!important}
 .rep-t{order:2;flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.rep-t b{font-size:15.5px}
 .rep-t .mut{font-size:13px}
 .rep-body{min-width:0;max-width:100%;display:grid;gap:14px;margin:-4px 0 0}
@@ -497,6 +498,9 @@ function repDeco() {
   const PAL = ['#E0A04B', '#B08BD9', '#1F8A5B', '#C0652B', '#3B6E9E', '#2B5C8A', '#4FA3B8', '#C2496A', '#D9578A', '#6E8B3D'];
   document.querySelectorAll('#main .rep-head').forEach((h, i) => { if (h.querySelector('.rep-ic')) return; const t = (h.querySelector('.rep-t b') || h).textContent || ''; const m = IC.find(([re]) => re.test(t)); const nav = document.querySelector(`.tabs [data-tab="${state.tab}"] svg`);
     const ic = document.createElement('span'); ic.className = 'rep-ic'; ic.setAttribute('aria-hidden', 'true'); ic.style.background = PAL[i % PAL.length]; ic.innerHTML = m ? sv(m[1]) : (nav ? nav.outerHTML : ''); h.prepend(ic); });
+  document.querySelectorAll('#main section.card > h3 > button.msx[aria-expanded]').forEach((b, i) => { const h = b.parentElement; if (h.classList.contains('mshd')) return; h.classList.add('mshd'); const t = h.textContent || ''; const m = IC.find(([re]) => re.test(t)); const nav = document.querySelector(`.tabs [data-tab="${state.tab}"] svg`);
+    const ic = document.createElement('span'); ic.className = 'rep-ic'; ic.setAttribute('aria-hidden', 'true'); ic.style.background = PAL[(i + 3) % PAL.length]; ic.innerHTML = m ? sv(m[1]) : (nav ? nav.outerHTML : ''); h.prepend(ic);
+    h.addEventListener('click', (e) => { if (e.target.closest('button,a,select,input')) return; b.click(); }); });
 }
 
 /* ---------- views ---------- */
