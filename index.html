@@ -615,7 +615,7 @@ function mkReportBlock() {
 .mkr-d5 .mkr-green{border-left-color:var(--ok)}.mkr-d5 .c-id{grid-area:id;display:flex;gap:12px;align-items:baseline}.mkr-d5 .mkr-co{font-size:15.5px}.mkr-d5 .c-body{grid-area:body}.mkr-d5 .c-sum{-webkit-line-clamp:1}.mkr-d5 .c-date{display:none}
 .mkr-d5 .c-side{grid-area:side;border-left:1px solid var(--line);padding-left:14px;align-self:stretch;justify-content:center}
 @media (max-width:760px){.mkr-d5 .mkr-card{grid-template-columns:1fr;grid-template-areas:none}.mkr-d5 .c-id,.mkr-d5 .c-body,.mkr-d5 .c-side{grid-area:auto}.mkr-d5 .c-side{border-left:0;padding-left:0}.mkr-d5 .c-id{flex-wrap:wrap}}
-</style><section class="mkr-wrap"><div class="mkr-head"><div><h2>Samples &amp; replies</h2><div class="mut" style="font-size:13px">Marketing actions since 6 Nov 2026 · updated ${esc(R.updated || '–')}</div></div>
+</style><section class="mkr-wrap card"><h3 style="margin:0">Samples &amp; replies</h3><div class="mkr-head"><div><div class="mut" style="font-size:13px">Marketing actions since 6 Nov 2026 · updated ${esc(R.updated || '–')}</div></div>
   <div style="display:flex;gap:10px;align-items:center"><button class="btn" style="padding:7px 16px;font-size:14px;border-radius:8px;width:auto;min-height:0" data-todoupd${TDU.busy ? ' disabled' : ''}>${TDU.busy ? 'Updating…' : 'Update'}</button></div></div>
   ${TDU.msg ? `<p class="hint" style="margin:0 0 10px">${esc(TDU.msg)}</p>` : ''}
   <div class="mkr-stats"><div class="mkr-stat g"><b>${(R.sent || []).length}</b><span>Samples sent</span></div><div class="mkr-stat"><b>${(R.replies || []).length}</b><span>Replies in progress</span></div><div class="mkr-stat"><b>${(R.replies || []).filter((x) => /prepared/i.test(x.status)).length}</b><span>Samples being prepared</span></div></div>
