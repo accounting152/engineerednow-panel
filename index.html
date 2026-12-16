@@ -4241,7 +4241,7 @@ function a3Block() {
   const rows = ids.flatMap((id) => (res[id].rows || []).map((r) => ({ ...r, c: name[id] || id })));
   const nE = rows.filter((r) => r.email).length;
   return `<details class="card ig-act" data-emact="e3"${op ? ' open' : ''} style="margin-top:12px">
-    <summary style="cursor:pointer;font-weight:700;font-size:16px;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none"><span style="color:#D7262E;font-size:20px;font-weight:800" aria-hidden="true">*</span>Action 3 · Dealers by country · 12 Nov 2026</summary>
+    <summary style="cursor:pointer;font-weight:700;font-size:16px;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none"><span style="color:#D7262E;font-size:20px;font-weight:800" aria-hidden="true">*</span>Action 3a · Dealers by country (research) · 12 Nov 2026</summary>
     <p class="mut" style="margin:6px 0 10px;font-size:13px">Select one or more countries on the map. For each country Claude collects: 1) official Herman Miller dealers (hermanmiller.com/where-to-buy) with name and email, 2) other official and non-official dealers and shops that sell the Aeron, 3) websites selling used or refurbished Aeron chairs. Ask Claude in the chat to research the selected countries.</p>
     <div class="a3map"><svg viewBox="0 0 1000 500" role="img" aria-label="World map: click a country to select it">${paths}</svg></div>
     <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:6px 0 10px" class="mut"><span><i class="a3key" style="background:#C8692B"></i>Selected</span><span><i class="a3key" style="background:#2E7D4F"></i>Researched</span><span>${A3.mode === 'cloud' ? 'Selection synced with Claude.' : 'Selection saved in this browser only.'}</span></div>
