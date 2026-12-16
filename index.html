@@ -1463,7 +1463,7 @@ const CMP_CSS = `<style>
 </style>`;
 function cmpKpis(rows) { const solo = CMP_COMBOS.filter(([l, c]) => !cmpCombo(rows, l, c).comp.length).length; const cc = cmpCombo(rows, 'Classic', 'Carbon'); const brands = [...new Set(rows.filter((r) => !r.own).map((r) => r.brand))].length;
   return `<div class="cx-kp"><div class="cx-k"><span>Colours where only we sell</span><b>${solo} of ${CMP_COMBOS.length}</b><span>Mineral, Onyx, Zinc, Lead…</span></div><div class="cx-k"><span>Competitor brands</span><b>${brands}</b><span>all black, no colour range</span></div><div class="cx-k"><span>Our entry price</span><b>$99.95</b><span>H3 models · up to $149.99 H6</span></div><div class="cx-k"><span>Gap vs cheapest rival (10+ reviews)</span><b style="color:var(--bad)">+${cmpUsd(cc.diff)}</b><span>Classic Carbon vs MingYi $81.21</span></div></div>`; }
-function cmpSearchHist(X) { const H = X.C.searchHist; if (!H) return ''; const SER = [['ERGOKING', '#D64545'], ['Engineered Now', '#1F8A5B'], ['MingYi.office', '#8A94A3']];
+function cmpSearchHist(X) { const H = X.C.searchHist; if (!H) return ''; const SER = [['ERGOKING', '#D64545'], ['Engineered Now', '#1F8A5B']];
   const W = 520, Hh = 220, L = 34, R = 12, T = 14, B = 26, n = 11; const x = (i) => L + i * (W - L - R) / (n - 1); const y = (v) => T + (1 - v / 60) * (Hh - T - B);
   const chart = (term, d) => { let g = ''; [0, 20, 40, 60].forEach((v) => { g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".1"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="currentColor" opacity=".55">${v}%</text>`; });
     g += `<rect x="${x(7) - 8}" y="${T}" width="${x(10) - x(7) + 16}" height="${Hh - T - B}" fill="#D64545" opacity=".06"/>`;
