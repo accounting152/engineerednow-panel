@@ -1337,7 +1337,7 @@ function opsHealthCards(ALL) {
 }
 function opsRoutineCard() {
   const R = [['Account health', '☰ › Performance › Account Health', 'Account Health Rating 200 or more, Order Defect Rate under 1%, every category at 0'],
-    ['Customer messages', 'Envelope ✉ in the top bar', '0 in "Response needed" and "Over SLA". Amazon expects an answer within 24 hours, weekends included'],
+    [new Date() < new Date('2027-01-04T00:00:00') ? 'Answer customer messages · from 4 Jan' : 'Answer customer messages', 'Envelope ✉ in the top bar, in every store: HUNTER USA, Europe, UK, Japan and JEER', 'Every message answered by us (from 4 Jan 2027). 0 in "Response needed" and "Over SLA". Amazon expects an answer within 24 hours, weekends included'],
     ['FBA inventory', '☰ › Inventory › FBA Inventory: "Out of stock" filter and "Inventory health" column', 'No selling model out of stock; "Low stock" or "Ship X units by" warnings handled before the date'],
     ['Shipments in progress', '☰ › Inventory › Shipments', 'Received units going up; closed shipments with every unit'],
     ['Payments', '☰ › Payments › Payments Dashboard', 'Positive balance and a transfer scheduled every 14 days'],
