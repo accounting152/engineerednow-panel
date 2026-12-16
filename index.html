@@ -771,6 +771,25 @@ function sumInventory() {
   const card = (e, o, p, c) => `<div style="--c:${c}"><span class="l">${e}</span><div class="sm2"><div><small>Units</small><b>${n0(o.u)}</b><span>${cmp ? fd(f0) + ': ' + n0(p.u) + ' ' + dl(o.u, p.u) : ''}</span></div><div><small>Value (cost, US$)</small><b>${kk(o.v)}</b><span>${cmp ? kk(p.v) + ' ' + dl(o.v, p.v) : ''}</span></div></div></div>`;
   return `<section class="card sumc"><h3>Inventory · units and US$</h3><p class="hint" style="margin:2px 0 10px">Stock in every warehouse (Amazon, own warehouses, Taiwan and China) at ${fd(f1)}${cmp ? `, compared with the first snapshot (${fd(f0)})` : ''}; value at product cost. Casters excluded. Details in Inventory.</p><div class="sk5">${card('All companies', { u: T(B, 'u'), v: T(B, 'v') }, { u: T(A, 'u'), v: T(A, 'v') }, '#1f2937')}${emps.map((e) => card(e, B[e], A[e] || { u: 0, v: 0 }, EC[e] || '#8A94A3')).join('')}</div></section>`;
 }
+function sumUpdates() {
+  const U = D.updates; const sel = updSel(); const NT = U.notes || {};
+  const blk = (U.stores || []).map(([k, name, sub, c]) => { const rows = U.rows.filter((r) => (r.st || []).includes(k)); if (!rows.length) return '';
+    const nm = rows.filter((r) => sel.has(k + '|' + r.id)).length;
+    return `<details class="updg" style="border:1px solid var(--line);border-left:5px solid ${c};border-radius:12px;margin:10px 0;background:var(--surface)"><summary style="cursor:pointer;padding:11px 14px;display:flex;align-items:center;gap:10px;list-style:none"><b style="font-size:15px">${esc(name)}</b><span class="mut" style="font-size:12.5px">${esc(sub)} · ${rows.length} reports</span><span data-updn="${k}" style="margin-left:auto;font-weight:700;font-size:12.5px;color:${c}">${nm ? nm + ' marked' : ''}</span><span class="pm" aria-hidden="true" style="font-weight:800">+</span></summary><div class="rtbl-wrap" style="padding:0 8px 8px"><table class="bkt" style="min-width:760px;font-size:12.5px"><thead><tr><th class="l">✓</th><th class="l">Report</th><th class="l">Where</th><th class="l">Feeds in this app</th><th class="l">How often</th><th class="l">Last loaded</th></tr></thead><tbody>${rows.map((r) => { const key = k + '|' + r.id; const n = (NT[k] || {})[r.rep]; return `<tr><td class="l"><input type="checkbox" data-updchk="${esc(key)}"${sel.has(key) ? ' checked' : ''} style="width:18px;height:18px;cursor:pointer" aria-label="Mark ${esc(r.rep)}"></td><td class="l" style="white-space:normal;font-weight:700;min-width:150px">${esc(r.rep)}<div class="mut" style="font-weight:400;font-size:11.5px">${esc(r.src)}</div></td><td class="l" style="white-space:normal;min-width:200px">${esc(r.where)}</td><td class="l" style="white-space:normal;min-width:180px">${esc(r.feeds)}</td><td class="l" style="white-space:normal">${esc(r.freq)}</td><td class="l" style="white-space:normal;font-weight:700">${esc(n || r.last)}</td></tr>`; }).join('')}</tbody></table></div></details>`; }).join('');
+  const bar = `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 2px"><span id="updcount" style="font-weight:700">${sel.size} marked</span><button class="btn" data-updact="copy" style="height:36px;padding:0 14px;font-size:14px">Copy list for Claude</button><button class="btn" data-updact="clear" style="height:36px;padding:0 14px;font-size:14px;background:var(--surface);color:var(--fg);border:1px solid var(--line)">Clear marks</button><span id="updmsg" class="mut" style="font-size:12.5px"></span></div><p class="hint" style="margin:2px 0 0">Mark the reports you want me to update, copy the list and paste it in the chat with Claude. Then open each store when I ask. The marks stay on this device.</p>`;
+  return `<style>.updg>summary::-webkit-details-marker{display:none}.updg[open]>summary .pm{transform:rotate(45deg)}.updg>summary .pm{transition:transform .2s}</style><section class="card sumc"><h3>Updates · reports to download</h3><p class="hint" style="margin:2px 0 4px">${esc(U.note)}</p>${bar}${blk}</section>`;
+}
+function updSel() { try { return new Set(JSON.parse(localStorage.getItem('en_upd_sel') || '[]')); } catch (e) { return new Set(); } }
+function updSave(set) { try { localStorage.setItem('en_upd_sel', JSON.stringify([...set])); } catch (e) {} }
+document.addEventListener('change', (ev) => { const c = ev.target.closest && ev.target.closest('[data-updchk]'); if (!c) return; const s = updSel(); const i = c.dataset.updchk; c.checked ? s.add(i) : s.delete(i); updSave(s); const n = document.getElementById('updcount'); if (n) n.textContent = s.size + ' marked'; const k = i.split('|')[0]; const g = document.querySelector(`[data-updn="${k}"]`); if (g) { const m = [...s].filter((x) => x.startsWith(k + '|')).length; g.textContent = m ? m + ' marked' : ''; } });
+document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('[data-updact]'); if (!b) return; const msg = document.getElementById('updmsg'); const s = updSel();
+  if (b.dataset.updact === 'clear') { updSave(new Set()); document.querySelectorAll('[data-updchk]').forEach((c) => { c.checked = false; }); document.querySelectorAll('[data-updn]').forEach((g) => { g.textContent = ''; }); const n = document.getElementById('updcount'); if (n) n.textContent = '0 marked'; if (msg) msg.textContent = ''; return; }
+  const U = D.updates || {}; const R = U.rows || []; const lines = [];
+  (U.stores || []).forEach(([k, name]) => { const rs = R.filter((r) => s.has(k + '|' + r.id)); if (rs.length) lines.push(name + ':\n' + rs.map((r) => '  - ' + r.rep).join('\n')); });
+  if (!lines.length) { if (msg) msg.textContent = 'Nothing marked yet.'; return; }
+  const txt = 'Please update these reports in the app:\n' + lines.join('\n');
+  const done = () => { if (msg) msg.textContent = 'Copied. Paste it in the chat with Claude.'; };
+  try { navigator.clipboard.writeText(txt).then(done, () => { prompt('Copy this list:', txt); }); } catch (e) { prompt('Copy this list:', txt); } });
 function sumCompetitors() {
   const C = (D.informes || {}).competitors; if (!C) return '';
   const tot = (b) => C.months.reduce((t, r) => t + (r.est[b] || 0), 0); const enT = C.months.reduce((t, r) => t + (r.en || 0), 0); const O = C.ours;
@@ -783,10 +802,10 @@ function summaryView() {
   .bkt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.bkt th{font-size:11px;color:var(--muted);font-weight:700;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.bkt td{padding:5px 8px;text-align:right;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);white-space:nowrap}.bkt .l{text-align:left}</style>`;
   const OP = state.sumOpen || {};
   let MS = []; try { MS = sumSecMeta(); } catch (e) {}
-  const MI = { sales: 0, margins: 1, cash: 2, inv: 3, plan: 4, pl: 5, bs: 6, comp: 7 };
+  const MI = { sales: 0, margins: 1, cash: 2, inv: 3, plan: 4, pl: 5, bs: 6, comp: 7, upd: 8 };
   const ico = (t) => { const el = document.querySelector(`.tabs [data-tab="${t}"] svg`); return el ? el.outerHTML : ''; };
   const sec = (t, k, body) => { const open = !!OP[k]; const m = MS[MI[k]] || { c: 'var(--accent)', sub: '', big: '', tab: 'resumen' };
-    return `<div class="sumsec${open ? ' open' : ''}"><button class="sumrow" data-sumsec="${k}" aria-expanded="${open}"><span class="ic" style="background:${m.c}">${ico(m.tab)}</span><span class="t"><b>${t}</b><span>${m.sub}</span></span><span class="v">${m.big}</span><span class="pm" aria-hidden="true">${open ? '−' : '+'}</span></button>${open ? `<div class="sumbody">${body()}</div>` : ''}</div>`; };
+    return `<div class="sumsec${open ? ' open' : ''}"><button class="sumrow" data-sumsec="${k}" aria-expanded="${open}"><span class="ic" style="background:${m.c}">${m.svg || ico(m.tab)}</span><span class="t"><b>${t}</b><span>${m.sub}</span></span><span class="v">${m.big}</span><span class="pm" aria-hidden="true">${open ? '−' : '+'}</span></button>${open ? `<div class="sumbody">${body()}</div>` : ''}</div>`; };
   let h = css + '<style>.sumrow{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:0 0 8px;cursor:pointer;font-family:inherit;color:var(--fg);text-align:left}.sumrow:hover{border-color:color-mix(in srgb,var(--fg) 25%,var(--line))}.sumrow .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;flex:none}.sumrow .ic svg{width:20px;height:20px}.sumrow .t{flex:1;min-width:0}.sumrow .t b{display:block;font-size:15.5px}.sumrow .t span{font-size:12.5px;color:var(--muted)}.sumrow .v{font-family:var(--mono,ui-monospace);font-weight:800;font-size:15px;white-space:nowrap}.sumrow .pm{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);font-weight:800;flex:none}.sumsec.open .sumrow .pm{background:var(--fg);color:var(--bg)}.sumbody{margin:0 0 18px}@media(max-width:600px){.sumrow .v{display:none}}.sumsec-h{display:flex;align-items:center;gap:10px;margin:22px 0 8px;font-size:18px;font-weight:800;font-family:inherit;color:var(--fg);background:none;border:0;padding:0;cursor:pointer;text-align:left}.sumsec-pm{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);font-size:18px;line-height:1}.sumsec-h[aria-expanded="false"] .sumsec-pm{background:var(--accent);color:#16110C;border-color:transparent}</style>';
   h += sec('Sales', 'sales', () => consViz([1]));
   h += sec('Margins', 'margins', () => sumMargins());
@@ -796,6 +815,7 @@ function summaryView() {
   h += sec('P&amp;L summary', 'pl', () => plViz([2]));
   h += sec('Balance Sheet', 'bs', () => tstBsFormats(true));
   h += sec('Competitors', 'comp', () => sumCompetitors());
+  if (D.updates) h += sec('Updates', 'upd', () => sumUpdates());
   return h;
 }
 const TRN_DAYS = [
@@ -1862,6 +1882,7 @@ function sumSecMeta() {
     { k: 'P&L summary', tab: 'finances', c: '#2B5C8A', big: '$' + n0(D.resumen.resultado_usd / 1000) + 'K', sub: 'Net income 2026 · QuickBooks' },
     { k: 'Balance Sheet', tab: 'finances', c: '#4FA3B8', big: '4 companies', sub: '31 Dec 2025 vs 2026' },
     { k: 'Competitors', tab: 'competitors', c: '#C2496A', big: 'Amazon USA', sub: 'Data as of 26 Nov 2026' },
+    { k: 'Updates', tab: 'resumen', c: '#5E6B7A', big: ((D.updates || {}).rows || []).length + ' reports', sub: 'Amazon HUNTER USA, Europe, UK, Japan, JEER and Shopify', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/><path d="M12 8v5l3 2"/></svg>' },
   ];
   return S;
 }
