@@ -1470,7 +1470,7 @@ function cmpBB(r, pre) { const X = D.amz_cmp || {}; const P = (t, bg, fg, tip) =
     if (!bb.length) return P(pre ? 'nobody of ours (0%)' : 'Buy Box: none of our accounts (0%)', 'color-mix(in srgb,var(--bad) 14%,transparent)', 'var(--bad)', `Seller Central ${X.bbAsOf || ''}: HUNTER and JEER won 0% of the Buy Box`);
     const top = bb[0][0]; const txt = (pre ? '' : 'Buy Box: ') + bb.map(([k, v]) => `${k} ${Math.round(v)}%`).join(' · ');
     return P(txt, `color-mix(in srgb,${CO[top]} 16%,transparent)`, CO[top], `Featured Offer % in Seller Central, ${X.bbAsOf || ''}`); }
-  return P(`Buy Box: ${esc(r.seller || '?')}${r.ship === 'FBA' ? ' (FBA)' : ''}`, 'var(--surface2)', 'var(--muted)', `Seen on amazon.com on ${X.asOf || ''}`); }
+  return P(`Buy Box: ${esc(r.brand)} · sold by ${esc(r.seller || '?')}${r.ship === 'FBA' ? ' (FBA)' : ''} · 26 Nov`.replace('26 Nov', esc(fdEN(X.asOf || '').d + ' ' + fdEN(X.asOf || '').m)), 'var(--surface2)', 'var(--muted)', `Seen on amazon.com on ${X.asOf || ''}`); }
 /* 5 · Executive table */
 /* 1 · Colour matrix */
 function cmpF1(rows) { const cols = ['Mineral', 'Carbon', 'Graphite', 'Onyx']; const cls = ['Carbon', 'Zinc', 'Lead'];
