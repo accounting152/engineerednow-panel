@@ -1675,6 +1675,15 @@ const AX_CSS = `<style>
 .ax-cf button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}.ax-cf button i{width:10px;height:10px;border-radius:50%;display:inline-block}
 svg.ax-svg text{font:11px var(--mono);fill:var(--muted)}
 </style>`;
+function tstAds3Pal() { const X = axData(['US']); if (!X) return '<section class="card"><p class="hint">No ads data.</p></section>';
+  const cut = X.A.asOf.slice(0, 7); const R = X.act.filter((r) => r.m < cut && r.spend > 0); const n = R.length; const mi = (r) => AX_MN[+r.m.slice(5) - 1];
+  const KS = [...X.series.map((s) => [s.k, s.label]), ['other', 'Fees and credits']].filter(([k]) => R.some((r) => Math.abs(r[k] || 0) > 0.5));
+  const tot = R.reduce((a, r) => a + r.spend, 0), avg = tot / n; const mx = Math.max(...R.map((r) => r.spend));
+  const PALS = [['Ocean', 'Shades of blue, calm and corporate', ['#1E3A5F', '#2F6FA8', '#6FA8DC', '#B7D3EE', '#D9E2EC']], ['Engineered Now', 'Warm brand tones (orange and brown)', ['#8C3B12', '#C0652B', '#E39B5C', '#F3C99A', '#E8DED3']], ['Pastel', 'Soft and light', ['#7EA6E0', '#8FD1B5', '#F6C177', '#C9A7EB', '#D5D8DC']], ['Forest', 'Greens and teal', ['#14532D', '#1F8A5B', '#5DBB8A', '#A7DDBF', '#DCEFE3']], ['Vivid', 'High contrast, each campaign stands out', ['#4F46E5', '#14B8A6', '#F59E0B', '#EC4899', '#94A3B8']]];
+  const one = (i, [nm, d, pal]) => { const ks = KS.map(([k, l], j) => [k, pal[j % pal.length], l]);
+    const leg = `<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px">${ks.map(([, c, l]) => `<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,${c} 16%,transparent)"><i style="width:9px;height:9px;border-radius:50%;background:${c}"></i>${esc(l)}</span>`).join('')}</div>`;
+    return `<section class="card" style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><span style="background:${pal[1]};color:#fff;border-radius:999px;font-size:12px;font-weight:800;padding:2px 10px">Version ${i}</span><b style="font-size:16px">${nm}</b><span class="hint" style="margin:0">${d}</span></div><div style="height:8px"></div>${leg}<div style="display:grid;gap:7px">${R.map((r) => `<div style="display:grid;grid-template-columns:40px 1fr 64px;gap:10px;align-items:center"><b style="font-size:13px">${mi(r)}</b><div style="display:flex;height:22px;border-radius:7px;overflow:hidden;width:${(r.spend / mx * 100).toFixed(1)}%">${ks.map(([k, c, l]) => { const v = Math.max(0, r[k] || 0); return v ? `<i title="${esc(l)} · ${axU(v)}" style="flex:${v};background:${c}"></i>` : ''; }).join('')}</div><b style="text-align:right;font-family:var(--mono);font-size:13px">${axU(r.spend)}</b></div>`).join('')}</div><div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:13px"><span class="mut">Jan–${mi(R[n - 1])} · average ${axU(avg)}/month</span><b style="font-family:var(--mono)">${axU(tot)}</b></div></section>`; };
+  return `<section class="card" style="margin-bottom:12px"><h3 style="margin:0 0 2px">Ad spend by month · USA · option 3 in 5 colour sets</h3><p class="hint" style="margin:0">Same chart, five colour palettes. Pick one and it goes to Marketing › AMZ ads expense (without the monthly table).</p></section>` + PALS.map((p, i) => one(i + 1, p)).join(''); }
 function tstAds5() { const X = axData(['US']); if (!X) return '<section class="card"><p class="hint">No ads data.</p></section>';
   const cut = X.A.asOf.slice(0, 7); const R = X.act.filter((r) => r.m < cut && r.spend > 0); const n = R.length; const mi = (r) => AX_MN[+r.m.slice(5) - 1];
   const ks = [...X.series.map((s) => [s.k, s.color, s.label]), ['other', '#8A94A3', 'Fees and credits']].filter(([k]) => R.some((r) => Math.abs(r[k] || 0) > 0.5));
@@ -2557,7 +2566,7 @@ function a3Init() { if (A3.init) return; A3.init = true; a3Sel();
       first = false; if (state.tab === 'marketing') { const y = scrollY; render(); scrollTo({ top: y }); } }, () => { A3.mode = 'local'; A3.ref = null; });
   } catch (e) {} })(); }
 const VIEWS = {
-  testing() { return tstAds5(); },
+  testing() { return tstAds3Pal(); },
   training() { return trainingView(); },
   amzops() { return amzOpsView(); },
   questions() {
