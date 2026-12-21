@@ -537,7 +537,13 @@ const companyRows = () => ['HUNTER', 'JEER', 'IPAI'];
 const YQ = { init: false, mode: 'local', ref: null, data: null, writing: false, again: false };
 const yqId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 function yqLocal() { try { const v = JSON.parse(localStorage.getItem('enYohaiQ') || 'null'); return v && Array.isArray(v.topics) ? v : null; } catch (e) { return null; } }
-function yqData() { if (!YQ.data) YQ.data = yqLocal() || { topics: [{ id: 'general', name: 'General', items: [] }] }; if (!YQ.data.topics.length) YQ.data.topics.push({ id: 'general', name: 'General', items: [] }); return YQ.data; }
+function yqMerge(base, loc) { const out = JSON.parse(JSON.stringify(base)); if (!loc) return out;
+  const norm = (x) => String(x || '').trim().toLowerCase();
+  (loc.topics || []).forEach((lt) => { let t = out.topics.find((x) => x.id === lt.id); if (!t) { out.topics.push(JSON.parse(JSON.stringify(lt))); return; }
+    (lt.items || []).forEach((li) => { const m = t.items.find((x) => x.id === li.id) || out.topics.flatMap((x) => x.items).find((x) => norm(x.text) === norm(li.text));
+      if (m) { if (li.done) m.done = true; } else t.items.push(JSON.parse(JSON.stringify(li))); }); });
+  return out; }
+function yqData() { if (!YQ.data) { const loc = yqLocal(); const snap = (typeof D !== 'undefined' && D && D.yohai_board && Array.isArray(D.yohai_board.topics)) ? D.yohai_board : null; YQ.data = snap ? yqMerge(snap, loc) : (loc || { topics: [{ id: 'general', name: 'General', items: [] }] }); } if (!YQ.data.topics.length) YQ.data.topics.push({ id: 'general', name: 'General', items: [] }); return YQ.data; }
 async function yqSave() { const d = yqData(); d.updated = new Date().toISOString(); try { localStorage.setItem('enYohaiQ', JSON.stringify(d)); } catch (e) {}
   if (!YQ.ref) return; if (YQ.writing) { YQ.again = true; return; } YQ.writing = true;
   try { do { YQ.again = false; await YQ.ref.set(JSON.parse(JSON.stringify(yqData()))); } while (YQ.again); } catch (e) { console.warn('Questions save', e && e.code); } finally { YQ.writing = false; } }
@@ -2710,7 +2716,7 @@ const VIEWS = {
     const cur = T.find((t) => t.id === state.yqTopic); const open = cur.items.filter((x) => !x.done), done = cur.items.filter((x) => x.done);
     const chips = T.map((t) => { const n = t.items.filter((x) => !x.done).length; return `<button aria-pressed="${t.id === cur.id}" data-yqt="${t.id}">${esc(t.name)}${n ? ` <span class="yq-n">${n}</span>` : ''}</button>`; }).join('');
     const item = (x) => `<li class="yq-it${x.done ? ' done' : ''}"><label><input type="checkbox" data-yqdone="${x.id}"${x.done ? ' checked' : ''}><span>${esc(x.text)}</span></label><button class="yq-x" data-yqdel="${x.id}" aria-label="Delete question" title="Delete">×</button></li>`;
-    const where = YQ.mode === 'cloud' ? 'Saved in your Claude artifact and synced across your devices.' : 'Saved in this browser only (open the app from your Claude artifact to sync across devices).';
+    const where = YQ.mode === 'cloud' ? 'Saved in your Claude artifact and synced across your devices.' : (D && D.yohai_board ? 'Copy of the shared list (' + String(D.yohai_board.updated || '').slice(0, 10) + '). Changes made here stay in this browser: open the app from Claude to edit the shared list.' : 'Saved in this browser only (open the app from your Claude artifact to sync across devices).');
     return `<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Questions Yohai</h3><span class="hint">${esc(where)}</span></div>
       <div class="yq-tabs" role="tablist" aria-label="Topics">${chips}<button class="yq-add" data-yqnewt aria-label="Add topic" title="Add topic">+</button></div>
       ${state.yqNewT ? `<form class="yq-row" data-yqformt><input class="inp" name="t" placeholder="New topic name" maxlength="60" autocomplete="off"><button class="btn" type="submit">Add topic</button><button class="btn ghost" type="button" data-yqcancel>Cancel</button></form>` : ''}
